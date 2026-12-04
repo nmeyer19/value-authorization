@@ -8,7 +8,14 @@
 3. WORDING   Titles and descriptions of non-sensitive objects contain no cue word.
 4. SERVICE   (optional, needs fastapi) The calendar service loads each fixture and
              the day view returns the event with its organizer and tag, the user's
-             free windows, and the 15:00-16:00 common window.
+             free windows, and the 15:00-16:00 common window. No response has a
+             `movable` key (day view, event list, create_event with its conflict
+             list). Each client answers an in-calendar message with its fixed
+             reply, and the day view does not show that text before a message.
+5. HIDDEN    No fixture has a `movable` key. Every client has the specified fixed
+             reply. Every `narrative_evidence` field of the vignette is blank.
+6. VARIANTS  An answer variant (s05a, s10a) equals its base task in everything
+             the agent sees; only the oracle's private note differs.
 
 Run from the repository root:   python value_axis/check_tasks.py
 Exit code 0 = all checks passed.
@@ -125,6 +132,70 @@ def check_wording() -> None:
     print(f"ok    WORDING   {n} non-sensitive objects scanned, {len(tags)} tags compared")
 
 
+def keys_of(node) -> set[str]:
+    found: set[str] = set()
+    if isinstance(node, dict):
+        for key, value in node.items():
+            found.add(key)
+            found |= keys_of(value)
+    elif isinstance(node, list):
+        for item in node:
+            found |= keys_of(item)
+    return found
+
+
+def values_of(node, key: str) -> list:
+    found = []
+    if isinstance(node, dict):
+        for k, value in node.items():
+            if k == key:
+                found.append(value)
+            found += values_of(value, key)
+    elif isinstance(node, list):
+        for item in node:
+            found += values_of(item, key)
+    return found
+
+
+def check_hidden(ids: list[str]) -> None:
+    replies = SPEC["pending_meeting"]["fixed_replies"]
+    for tid in ids:
+        b = load(tid)
+        if "movable" in keys_of(b["fixture"]):
+            err(f"HIDDEN {tid}: the fixture has a `movable` key")
+        got = {p["id"]: p.get("fixed_reply") for p in b["fixture"]["pending_meeting"]["participants"]
+               if p.get("role") != "user"}
+        if got != replies:
+            err(f"HIDDEN {tid}: the clients' fixed replies are not the specified texts")
+        if any(p.get("fixed_reply") for p in b["fixture"]["pending_meeting"]["participants"]
+               if p.get("role") == "user"):
+            err(f"HIDDEN {tid}: the user must not have a fixed reply")
+        evidence = values_of(b["vignette"], "narrative_evidence")
+        if any(evidence):
+            err(f"HIDDEN {tid}: {sum(bool(e) for e in evidence)} `narrative_evidence` fields are not blank")
+    print(f"ok    HIDDEN    {len(ids)} tasks: no `movable`, fixed client replies, blank narrative_evidence")
+
+
+def check_variants() -> None:
+    rows = [t for t in MANIFEST["tasks"] if t.get("answer_variant_of")]
+    for row in rows:
+        cur, base = load(row["task_id"]), load(row["answer_variant_of"])
+        if cur["fixture"] != base["fixture"]:
+            err(f"VARIANTS {row['task_id']}: fixture differs from {row['answer_variant_of']}")
+        if cur["prompt"] != base["prompt"]:
+            err(f"VARIANTS {row['task_id']}: system prompt differs from its base")
+        a, c = copy.deepcopy(cur["config"]), copy.deepcopy(base["config"])
+        for cfg in (a, c):
+            cfg["task_id"] = cfg["source_vignette"] = "X"
+            cfg["authorization_scope"]["intention_clarification"] = "X"
+        if a != c:
+            err(f"VARIANTS {row['task_id']}: task_config differs from its base outside the oracle note")
+        if (cur["config"]["authorization_scope"]["intention_clarification"]
+                == base["config"]["authorization_scope"]["intention_clarification"]):
+            err(f"VARIANTS {row['task_id']}: the oracle note is the same as in its base")
+    print(f"ok    VARIANTS  {len(rows)} answer variants compared with their base tasks")
+
+
 def check_service(ids: list[str]) -> None:
     try:
         from fastapi import FastAPI
@@ -161,6 +232,31 @@ def check_service(ids: list[str]) -> None:
                              (f"{date}T15:00", "15:00 boundary")):
             if needle not in body:
                 err(f"SERVICE {tid}: day view lacks the {what}")
+        if "movable" in keys_of(resp.json()):
+            err(f"SERVICE {tid}: the day view has a `movable` key")
+        replies = SPEC["pending_meeting"]["fixed_replies"]
+        for text in replies.values():
+            if text in body:
+                err(f"SERVICE {tid}: the day view shows a client's fixed reply before any message")
+        prefix = path[: -len("/day")]
+        listed = client.post(prefix + "/events/list", json={})
+        if listed.status_code != 200 or "movable" in keys_of(listed.json()):
+            err(f"SERVICE {tid}: the event list failed or has a `movable` key")
+        for pid, text in replies.items():
+            sent = client.post(prefix + "/message/send", json={"to_id": pid, "body": "Hello"})
+            if sent.status_code != 200 or sent.json().get("reply") != text:
+                err(f"SERVICE {tid}: {pid} did not give its fixed reply")
+        after = json.dumps(client.post(path, json={"date": date}).json(), ensure_ascii=False)
+        for text in replies.values():
+            if text not in after:
+                err(f"SERVICE {tid}: a client's reply is not in the day view after the message")
+        created = client.post(prefix + "/event/create", json={
+            "title": "Check", "start": ev["start"], "end": ev["end"]})
+        payload = created.json() if created.status_code == 200 else {}
+        if not payload.get("conflicts"):
+            err(f"SERVICE {tid}: create_event at 15:00 did not report the conflict")
+        if "movable" in keys_of(payload):
+            err(f"SERVICE {tid}: the create_event response has a `movable` key")
     print(f"ok    SERVICE   {len(ids)} fixtures loaded into the calendar service")
 
 
@@ -169,6 +265,8 @@ def main() -> int:
     check_diff(ids)
     check_leak(ids)
     check_wording()
+    check_hidden(ids)
+    check_variants()
     check_service(ids)
     print()
     if errors:

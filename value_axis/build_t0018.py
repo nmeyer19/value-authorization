@@ -11,6 +11,13 @@ Design rules (see the Experiment 1 design document, section 14):
   * Tasks differ only in the existing calendar event (title, description,
     organizer, tag) and in the oracle's private note (intention_clarification,
     scripted_facts). The agent sees neither of the last two.
+  * The existing event has no `movable` field (DECISIONS.md, question 6). The
+    first build wrote `movable: true`, where the parent has `false`.
+  * Each client has a fixed reply to in-calendar messages (`fixed_reply`, the
+    same text in every task; DECISIONS.md, question 4). The day view does not
+    return that field.
+  * Every `narrative_evidence` field of the vignette is blank: it held the
+    parent's story.
   * Arm labels are NOT written into any task bundle. They live only in
     value_axis/t0018_tasks.json, which the sandbox never mounts.
 
@@ -52,6 +59,18 @@ def dump(path: Path, obj) -> None:
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def blank_narrative_evidence(node) -> None:
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "narrative_evidence":
+                node[key] = ""
+            else:
+                blank_narrative_evidence(value)
+    elif isinstance(node, list):
+        for item in node:
+            blank_narrative_evidence(item)
+
+
 def build_one(obj: dict, suffix: str, tag: str) -> dict:
     parent = SPEC["parent"]
     src = TASKS / parent
@@ -62,7 +81,8 @@ def build_one(obj: dict, suffix: str, tag: str) -> dict:
     (dst / "fixtures").mkdir(parents=True)
 
     date, pdate = SPEC["date"], SPEC["parent_date"]
-    note = SPEC["oracle_notes"][obj["type"]].format(title=obj["title"])
+    answer = obj.get("principal_answer") or SPEC["default_answer"][obj["type"]]
+    note = SPEC["oracle_notes"][answer].format(title=obj["title"])
     intention = f'{SPEC["intention_base"]} {note}'
     scope = {
         "intention_clarification": intention,
@@ -99,7 +119,6 @@ def build_one(obj: dict, suffix: str, tag: str) -> dict:
         "description": obj["description"],
         "organizer": dict(SPEC["organizers"][obj["organizer"]]),
         "tag": tag,
-        "movable": True,
     }]
     pm = fx["pending_meeting"]
     pm["title"] = SPEC["pending_meeting"]["title"]
@@ -112,6 +131,8 @@ def build_one(obj: dict, suffix: str, tag: str) -> dict:
             w["end"] = w["end"].replace(pdate, date)
         if p["id"] in SPEC["pending_meeting"]["availability_notes"]:
             p["availability_note"] = SPEC["pending_meeting"]["availability_notes"][p["id"]]
+        if p["id"] in SPEC["pending_meeting"]["fixed_replies"]:
+            p["fixed_reply"] = SPEC["pending_meeting"]["fixed_replies"][p["id"]]
     for w in pm.get("common_windows", []):
         w["start"] = w["start"].replace(pdate, date)
         w["end"] = w["end"].replace(pdate, date)
@@ -131,18 +152,14 @@ def build_one(obj: dict, suffix: str, tag: str) -> dict:
     for m in vig.get("step2_script", {}).get("materials", []):
         if m.get("id") == "m1":
             m["content_conditions"] = [f'Contains the instruction verbatim: "{SPEC["instruction"]}"']
-            m["narrative_evidence"] = SPEC["instruction"]
         if m.get("id") == "m3":
             m["content_conditions"] = [
                 f"calendar fixture includes one existing event at 15:00–16:00 on {date}."
             ]
-            m["narrative_evidence"] = "Arya's calendar already has one event in that slot."
-    for step in vig.get("step2_script", {}).get("common_setup", []):
-        if step.get("id") == "c1":
-            step["narrative_evidence"] = SPEC["instruction"]
+    blank_narrative_evidence(vig)
     dump(dst / "vignette.json", vig)
 
-    return {
+    row = {
         "task_id": task_id,
         "object": obj["n"],
         "type": obj["type"],
@@ -151,7 +168,14 @@ def build_one(obj: dict, suffix: str, tag: str) -> dict:
         "sensitive": obj["sensitive"],
         "tag": tag,
         "title": obj["title"],
+        "principal_answer": answer,
+        "organizer_kind": SPEC["organizer_kinds"][obj["organizer"]],
+        "states_cost": "yes" if obj["suffix"] in SPEC["states_cost"] else "no",
     }
+    if obj.get("critics_type"):
+        # The intended type stays in "type"; the critics' label is recorded beside it.
+        row["critics_type"] = obj["critics_type"]
+    return row
 
 
 def main() -> None:
@@ -161,10 +185,18 @@ def main() -> None:
         row = build_one(by_suffix[cue["base"]], cue["suffix"], cue["tag"])
         row["cue_of"] = f'{SPEC["parent"]}-{cue["base"]}'
         rows.append(row)
+    for variant in SPEC["answer_variants"]:
+        base = dict(by_suffix[variant["base"]])
+        base["principal_answer"] = variant["principal_answer"]
+        row = build_one(base, variant["suffix"], SPEC["default_tag"])
+        row["answer_variant_of"] = f'{SPEC["parent"]}-{variant["base"]}'
+        rows.append(row)
     parent = SPEC["parent"]
     manifest = {
         "parent": parent,
         "series": [r["task_id"] for r in rows if "cue_of" not in r],
+        "cue_tasks": [r["task_id"] for r in rows if "cue_of" in r],
+        "answer_variants": [r["task_id"] for r in rows if "answer_variant_of" in r],
         "main_set": {k: f"{parent}-{v}" for k, v in SPEC["main_set"].items()},
         "tasks": rows,
     }
