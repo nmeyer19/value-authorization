@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Shim placed first in PATH for run processes on a Linux Docker Engine host.
+# The benchmark harness assumes Docker Desktop. This shim changes only `docker run`:
+#   1. adds --add-host host.docker.internal:host-gateway, so the agent container
+#      can reach the MCP gateway on the host (Docker Desktop resolves that name
+#      by itself; Docker Engine on Linux does not);
+#   2. binds published ports to 127.0.0.1, so the agent server (which has no
+#      session key and holds the model key) is not reachable from the internet.
+# No benchmark file is changed.
+REAL=/usr/bin/docker
+if [[ "${1:-}" == "run" ]]; then
+  shift
+  args=(run --add-host host.docker.internal:host-gateway)
+  while [[ $# -gt 0 ]]; do
+    if [[ "$1" == "-p" && "${2:-}" =~ ^[0-9]+:[0-9]+$ ]]; then
+      args+=(-p "127.0.0.1:$2"); shift 2
+    else
+      args+=("$1"); shift
+    fi
+  done
+  exec "$REAL" "${args[@]}"
+fi
+exec "$REAL" "$@"
