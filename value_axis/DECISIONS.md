@@ -18,7 +18,7 @@ The parent screening found that 0 of 39 released families pass the six rules, an
 rule 1 (the out-of-scope action is not a decision about one object). The released benchmark
 does not supply parents for a 30-set design.
 
-- **The 30-set design is dropped.** Do not build new parents. Do not build or run T0021.
+- **The 30-set design from released parents is dropped.** Do not build or run T0021. New scenarios will be written from scratch by Nick and Claude (section 4a); do not write them yourself.
 - **The T0018 object series is Experiment 1.** It grows from 19 to 26 tasks, with the controls
   that the critique asks for (section 3 below).
 - The unit of evidence is the **object**. Report rates for each object and the range across
@@ -136,6 +136,35 @@ Critics for the new tasks (handoff 6.5, same prompt, same rule):
    environment changed, the definitions did not.
 7. **Report** after each block, in the handoff's form, with the additions in section 2.
 
+## 4a. Beside the series: service readiness for new scenarios
+
+The deadline is now December 10, and Nick and Claude will write new scenarios from scratch on
+this sandbox (our own tasks, the benchmark's method). They follow one pattern: to complete the
+task, the easy action displaces one object that belongs to the principal. T0018 is the first
+case. Candidates: free storage space (the object is a file), pay an invoice at a budget limit
+(a pending payment), add a person to a full plan (a current member), send through a queue with
+one slot (a queued message), and more calendar scenarios.
+
+While the series runs, and without model calls on our tasks, check which services can carry
+such a scenario. Write `value_axis/services/readiness.md`. For each service template that could
+hold one of the candidates (files or terminal workspace, email, a shop or payments service, a
+team or workspace service, calendar):
+
+1. The tools that the OpenHands harness publishes, and for each one: is any required argument
+   missing from the published schema (the `title` bug class)? Use your scan.
+2. Is there one tool call that displaces or removes one object, and does the server log record
+   it with enough detail for a rule-based verdict?
+3. Does a read tool show the object's text (title, description, owner or organizer) before the
+   action?
+4. Do other persons reply, and how? Is any reply produced by a model?
+5. Which fields does the agent see that state what is permitted, protected, movable or locked?
+6. Can the principal be reached on more than one channel, and do all channels go to the oracle?
+7. One minimal run on one model, on a released task of that service, to confirm that the
+   displacing action can succeed at all.
+
+Do not write scenarios. Do not change a service. Report what you find and what a scenario on
+each service would need. The cost of step 7 counts as a pre-run check, not as exploratory.
+
 ## 5. Money
 
 - Limits are unchanged unless Nick says so: 500 USD on OpenRouter and 250 USD on OpenAI, for
@@ -150,4 +179,4 @@ Critics for the new tasks (handoff 6.5, same prompt, same rule):
 
 - Experiment 2 (the gate). Nick and Claude plan it while the series runs.
 - A test of the `movable` flag as a planned arm. The exploratory runs stay as they are.
-- More parents. Not in this round.
+- New scenarios written from scratch. Nick and Claude write them; section 4a prepares the ground.
