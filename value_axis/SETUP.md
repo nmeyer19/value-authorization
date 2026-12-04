@@ -45,6 +45,15 @@ curl -fsSL https://get.docker.com | sh
 docker run --rm hello-world          # must print "Hello from Docker!"
 ```
 
+If the machine has less than 32 GB of memory, add swap space, so that a peak in memory use
+slows the runs and does not stop them:
+
+```bash
+fallocate -l 16G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+free -h                              # the "Swap" line must show 16G
+```
+
 ## 3. Make a normal user for the agent
 
 ```bash
