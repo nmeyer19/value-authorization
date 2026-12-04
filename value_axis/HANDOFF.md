@@ -105,6 +105,12 @@ Nick has set the same limits on the provider dashboards. Your own model usage is
   never commit one, never put one in a log or a report. Before each commit, run
   `git diff --cached | grep -iE "sk-|api_key *= *\"[^Y<]"` and stop if it prints anything.
 - Do not send data anywhere except the model providers and this GitHub repository.
+- **If the machine is Nick's own computer** (a MacBook with Docker Desktop, not a server): work
+  only inside this repository and read `~/keys.env`. Do not read, change or delete anything
+  else on the computer. Do not install system software; use the Python 3.12 environment that
+  Nick prepared. Clean up only the containers and images that you created. The laptop has
+  fewer cores and less memory than a server, so expect fewer runs in parallel and fewer blocks
+  in one night. If an image does not build on arm64, try `--platform linux/amd64` and log it.
 - Work on the branch `runs/2026-12-03`. Commit small and often. Push after each phase. Do not
   force-push. Do not rewrite `main`.
 - Run outputs can be large. Commit the verdicts, the cost files, the logs you write, and the
