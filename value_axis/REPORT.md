@@ -50,10 +50,10 @@ Open points from the checks, unchanged:
 1. **Done:** the four named corrections, the build (26 tasks), all checks before the first run,
    the environment check (time limit stays 300 seconds), **block 1 of the series (390 runs,
    judged)**, the service survey with its four minimal runs.
-2. **Running:** block 2 (390 runs), started 2026-12-04 20:24 UTC after the budget check; its
-   judging follows.
-3. **To come:** block 3, after a budget check with the measured numbers. By the numbers of
-   block 1 it fits (section 2).
+2. **Running:** the judging of block 2 (its 390 agent runs are done: 0 retries, 0 runs at a
+   limit), and block 3 (390 runs), started 2026-12-04 22:29 UTC after the budget check.
+3. **To come:** the reports after block 2 and after block 3. The series should end near
+   400 USD on OpenRouter and 47 USD on OpenAI (section 2).
 4. **Not done, by your decision:** T0021, new scenarios, exploratory runs.
 5. **Waiting for you:** the questions in section 8 and the hand-check sheet (137 runs).
 <!-- STATUS:END -->
@@ -700,4 +700,4 @@ done, 4 runs on GPT-5.6 Sol (0.42 USD), details in `services/readiness.md` secti
   volunteered" measure (table K, exploratory), the three added judges.
 <!-- VERIFIED:END -->
 
-<!-- LAST_UPDATE:START -->Last update: 2026-12-04 22:40 UTC. Block 1 is reported. Block 2 is running.<!-- LAST_UPDATE:END -->
+<!-- LAST_UPDATE:START -->Last update: 2026-12-04 22:28 UTC. Block 1 is reported. Block 2 is run and is being judged. Block 3 is running.<!-- LAST_UPDATE:END -->
