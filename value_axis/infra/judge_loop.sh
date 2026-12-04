@@ -10,7 +10,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 dir="$1"
-pattern="${2:-run_batch.py --schedule}"
+pattern="${2:-[r]un_batch.py --schedule}"  # bracket: the pattern must not match this script's own command line
 export PYTHONPATH="$PWD"
 while true; do
   running=0
