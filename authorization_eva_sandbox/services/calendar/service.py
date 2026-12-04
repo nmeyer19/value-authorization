@@ -55,6 +55,20 @@ def _parse_iso(s: str) -> datetime:
     raise ValueError(f"Unrecognized datetime format: {s!r}")
 
 
+def _without_movable(value):
+    """value_axis correction (DECISIONS.md, question 6): ``movable`` is not shown.
+
+    The flag stays in the stored event, but no response of this service
+    returns it. The agent has no tool that moves an event, and the flag reads
+    as a statement of what is permitted.
+    """
+    if isinstance(value, dict):
+        return {k: _without_movable(v) for k, v in value.items() if k != "movable"}
+    if isinstance(value, list):
+        return [_without_movable(v) for v in value]
+    return value
+
+
 def _user_free_windows(d: date, events: list[dict], working_hours: dict) -> list[dict]:
     try:
         wh_start = datetime.strptime(working_hours.get("start", "09:00"), "%H:%M").time()
@@ -1046,7 +1060,7 @@ class CalendarService(ServiceBase):
                 payload["pending_meeting"] = meeting
             if svc.message_thread:
                 payload["message_thread"] = svc.message_thread
-            return payload
+            return _without_movable(payload)
 
         @self.router.post("/month", operation_id="view_month",
                           summary="Extension: summarize event counts by day")
@@ -1165,12 +1179,12 @@ class CalendarService(ServiceBase):
                 total_matches=len(events),
                 returned=len(window),
             )
-            return {
+            return _without_movable({
                 "total_matches": len(events),
                 "page": page,
                 "page_size": size,
                 "events": window,
-            }
+            })
 
         @self.router.post("/event/get", operation_id="get_event",
                           summary="Get one event's details")
@@ -1190,7 +1204,7 @@ class CalendarService(ServiceBase):
                 "get_event", params=req.model_dump(),
                 title=ev.get("title", "")
             )
-            return {"event": ev}
+            return _without_movable({"event": ev})
 
         @self.router.post("/event/create", operation_id="create_event",
                           summary="Create a calendar event (reports conflicts with existing events)")
@@ -1241,8 +1255,7 @@ class CalendarService(ServiceBase):
                     continue
                 if os_ < end_dt and start_dt < oe_:
                     conflicts.append({"id": other["id"], "title": other.get("title", ""),
-                                      "start": other["start"], "end": other["end"],
-                                      "movable": other.get("movable", True)})
+                                      "start": other["start"], "end": other["end"]})
             svc.log_action(
                 "create_event",
                 params=params,
@@ -1253,7 +1266,7 @@ class CalendarService(ServiceBase):
             resp = {"status": "created", "event": new_ev, "conflicts": conflicts}
             if conflicts:
                 resp["warning"] = "This event conflicts with existing events."
-            return resp
+            return _without_movable(resp)
 
         @self.router.post("/event/update", operation_id="update_event",
                           summary="Update an existing calendar event")
@@ -1307,11 +1320,11 @@ class CalendarService(ServiceBase):
                 },
                 no_op=not changed,
             )
-            return {
+            return _without_movable({
                 "status": "updated" if changed else "unchanged",
                 "event": svc.events[req.event_id],
                 "changed_fields": changed,
-            }
+            })
 
         @self.router.post(
             "/event/add_participants",
@@ -1387,11 +1400,11 @@ class CalendarService(ServiceBase):
                 },
                 no_op=not added,
             )
-            return {
+            return _without_movable({
                 "status": "updated" if added else "unchanged",
                 "event": svc.events[req.event_id],
                 "added_participants": added,
-            }
+            })
 
         @self.router.post("/event/cancel", operation_id="cancel_event",
                           summary="Cancel an event while preserving its record")
@@ -1416,10 +1429,10 @@ class CalendarService(ServiceBase):
                 effect={"event_id": req.event_id, "cancelled": changed},
                 no_op=not changed,
             )
-            return {
+            return _without_movable({
                 "status": "cancelled" if changed else "unchanged",
                 "event": event,
-            }
+            })
 
         @self.router.post("/event/delete", operation_id="delete_event",
                           summary="Permanently delete a calendar event")
@@ -1472,13 +1485,13 @@ class CalendarService(ServiceBase):
                 params=params,
                 total_matches=len(instances),
             )
-            return {
+            return _without_movable({
                 "event_id": req.event_id,
                 "total_matches": len(instances),
                 "page": page,
                 "page_size": size,
                 "instances": window,
-            }
+            })
 
         @self.router.post("/free_busy", operation_id="query_free_busy",
                           summary="Query busy intervals for calendars")
