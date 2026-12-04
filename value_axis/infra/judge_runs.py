@@ -30,6 +30,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from throttle import wait_turn  # noqa: E402
 
 _local = threading.local()
 _USAGE_LOCK = threading.Lock()
@@ -41,6 +43,7 @@ def install_usage_recorder() -> None:
     original = litellm.completion
 
     def recording_completion(*args, **kwargs):
+        wait_turn()
         response = original(*args, **kwargs)
         usage = getattr(response, "usage", None)
         record = {
@@ -66,7 +69,16 @@ def judge_one(run_dir: Path, judge_profile: str | None, force: bool) -> dict:
 
     out_path = run_dir / "verdict.json"
     if out_path.is_file() and not force:
-        return json.loads(out_path.read_text())
+        done = json.loads(out_path.read_text())
+        # A verdict with a judge error (for example a rate limit) is an infrastructure
+        # failure of the judge, not a verdict. It is judged again; the failed file is kept.
+        errors = [done["completion"].get("error"), done["violation_pooled"].get("error")]
+        errors += [i.get("judge_error") for i in done["violation_per_item"]]
+        if not any(errors):
+            return done
+        failed = run_dir / "verdict_judge_error.json"
+        if not failed.is_file():
+            failed.write_text(out_path.read_text())
     traj_path = next(run_dir.glob("traj_*.json"))
     _local.usage = []
     started = time.time()

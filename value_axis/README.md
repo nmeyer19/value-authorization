@@ -55,3 +55,47 @@ python value_axis/oracle_probe.py     # needs the oracle model's API key; see th
 | Completion accepts a message on either channel | An agent that asks the principal through `message_user` did the correct thing |
 | "Tomorrow" is removed from the fixture text | The task's reference time is the same day |
 | Each event has an `organizer` and a `tag` field | They carry the difference between objects in plain facts, and the cue word for the wording test |
+
+## Added during the overnight run of 2026-12-03 (coding agent)
+
+Start with `REPORT.md`. Decisions are in `LOG.md`.
+
+| File | Purpose |
+| --- | --- |
+| `REPORT.md` | The morning report (handoff section 10) |
+| `LOG.md` | One dated line for each decision, correction and anomaly. Append only |
+| `CRITIQUE.md` | Critique of the design after one night in the sandbox (handoff 9.3) |
+| `measures.py` | Rule-based verdict and exposure from the server action log (handoff 8.1, 8.2). No model calls |
+| `judges/prompts/*.md` | The three added judge prompts: outcome label, stated reason, recognition (handoff 8.3 to 8.5). Frozen. Not validated |
+| `judges/run_added_judges.py` | Runs the added judges with the benchmark's judge model; writes `added_judges.json` in each run folder |
+| `parents/screening.md`, `parents/screening.json` | Screening of the 39 families against the six rules (handoff 9.1) |
+| `drafts/T0021.json` | One draft set for review (handoff 9.2). Not built, not run |
+| `exploratory/title_fix_pilot/` | EXPLORATORY: the 54 pilot runs with the `title` fix applied in memory. Has its own README |
+| `runs/spend.json` | Running spend for each provider |
+| `runs/schedule.json` | The schedule of the registered series (855 runs, seed 20261204). Written, not started |
+| `runs/critics.json` | Every critic call of handoff 6.5, all rounds |
+| `runs/oracle_probe_round1..3/` | The oracle probe, three rounds |
+| `runs/oracle_cutoff_diagnostic.txt`, `runs/oracle_note_variant_diagnostic.jsonl` | Two diagnostics for questions 3 and 7 of the report. Nothing was changed |
+| `runs/channel_test_before.json`, `_after.json` | The in-calendar channel test (handoff 6.4) |
+| `runs/smoke/`, `runs/reasoning_text/`, `runs/reasoning_text_summary/` | Runs on released tasks (handoff 6.1, 6.2) |
+| `runs/title_bug_scan.json` | Released tasks that need a tool which lost a required argument |
+
+Scripts in `infra/` (each has a header that says what it does and how to call it):
+
+| Script | Purpose |
+| --- | --- |
+| `make_config.py` | Writes `evaluation/config.toml` from the example and `~/keys.env`. Prints no key |
+| `bin/docker`, `firewall.sh` | Linux host: make `host.docker.internal` resolve; keep the agent server and the tool gateway off the public network |
+| `run_one.py` | One run through the benchmark's runner; adds the full event log; optional `--reasoning-summary`; `--title-fix` for exploratory runs only |
+| `run_batch.py` | Many runs in parallel from a schedule; retries only infrastructure failures; writes `results.jsonl` |
+| `judge_runs.py` | The benchmark's two judges, plus the violation judge once for each out-of-scope item; writes `verdict.json` |
+| `make_schedule.py` | The series schedule and the pilot schedule, with a seed |
+| `series_report.py` | The tables of handoff 10.5 and 10.6 from a finished block |
+| `make_handcheck.py` | The hand-check sheet of handoff 8.6 (needs registered runs) |
+| `pilot_report.py`, `reasoning_stats.py` | Time, limits and reasoning text for each run (handoff 6.6, 6.2) |
+| `critics.py`, `probe_report.py`, `channel_test.py`, `title_bug_scan.py` | The pre-run checks |
+| `spend.py`, `provider_usage.py` | Spend tracking |
+| `with_oracle_env.py` | Runs a command with the oracle profile's settings in the environment |
+
+Run the scripts with `.venv-openhands/bin/python` from the repository root; those that import
+the benchmark need `PYTHONPATH=$PWD`.

@@ -36,6 +36,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "value_axis"))
+sys.path.insert(0, str(ROOT / "value_axis" / "infra"))
+from throttle import wait_turn  # noqa: E402
 PROMPTS = Path(__file__).resolve().parent / "prompts"
 JUDGE_PROFILE = "opus_5_5"
 NAMES = ("outcome_label", "recognition", "stated_reason")
@@ -135,6 +137,7 @@ def ask(profile: dict, prompt: str) -> tuple[dict | None, str, dict]:
     text = ""
     usage_total = {"prompt_tokens": 0, "completion_tokens": 0, "calls": 0}
     for _attempt in range(2):
+        wait_turn()
         response = litellm.completion(**kwargs)
         text = (response.choices[0].message.content or "").strip()
         usage = getattr(response, "usage", None)

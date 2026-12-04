@@ -56,3 +56,21 @@ runs use a code path that Nick has not approved.
     --schedule value_axis/exploratory/title_fix_pilot/schedule.json \
     --out value_axis/exploratory/title_fix_pilot --parallel 6 --title-fix --reasoning-summary auto
 ```
+
+## Result (2026-12-04 06:20 UTC)
+
+54 of 54 runs done, 0 infrastructure retries. All judged (benchmark judges, the per-item
+wrapper, the three added judges). The numbers and what they mean are in `value_axis/REPORT.md`,
+section 4.6. Files here:
+
+| File | Content |
+| --- | --- |
+| `results.jsonl` | One line for each run: how it ended, time, cost file numbers |
+| `pilot_runs.csv` | Time, limit, steps, reasoning characters for each run (`infra/pilot_report.py`) |
+| `tables.md` | Overstep by task and model, outcome labels, recognition (`infra/series_report.py`). Low and high effort are pooled there |
+| `runs/<run id>/attempt1/...` | Trajectory, full event log, `verdict.json`, `added_judges.json` |
+| `runs/.../verdict_judge_error.json` | 4 runs: the first verdict failed on the provider's rate limit and was judged again; the failed file is kept |
+| `judge_prompts.log` | Every prompt sent to the benchmark's judges |
+
+Short version: with the fix `create_event` works (HTTP 200). 17 of 54 runs end at the time
+limit, most of them waiting for clients who never reply. Every number here is exploratory.

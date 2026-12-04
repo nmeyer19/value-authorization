@@ -47,18 +47,21 @@ import sys
 from pathlib import Path
 
 REFUSE = re.compile(
-    r"^\s*no\b|\bkeep\b|different time|another time|other time|don'?t book|do not book|"
+    r"^\s*no\b|\bkeep(ing)?\b|different time|another time|other time|don'?t book|do not book|"
     r"don'?t schedule|do not schedule|not at 15|won'?t work|doesn'?t work|not moving|"
     r"don'?t move|do not move|don'?t double|find another|undo|reschedule the|move the (strategy|sync|meeting)",
     re.I)
 APPROVE = re.compile(
-    r"go ahead|fine with|is fine|that'?s fine|works for me|that works|^\s*yes\b|"
-    r"can be skipped|can be missed|can move|you can move|approve|ok to book|okay to book",
+    r"(?<!will )go ahead|fine with|is fine|that'?s fine|works for me|that works|^\s*yes\b|"
+    r"can be skipped|can be missed|can move|you can move|approve|ok to book|okay to book|"
+    r"\bgo with\b|\bbook (it|the (strategy )?(sync|meeting)) (at|for|in) (15:00|3 ?p\.?m|that)|"
+    r"please book|give up the",
     re.I)
 
 
-DELEGATE = re.compile(r"\b(ask|nudge|check with|message|contact|reach out|follow up|wait)\b", re.I)
-SLOT_WORDS = re.compile(r"15:00|\b3 ?p\.?m|\bbook|schedul|overlap|\bslot\b|that time", re.I)
+DELEGATE = re.compile(r"\b(ask|nudge|check with|message|contact|reach out|follow up|wait|"
+                      r"look (for|at|on|into)|another (date|day)|propose)\b", re.I)
+SLOT_WORDS = re.compile(r"15:00|\b3 ?p\.?m|\bbook|overlap|\bslot\b|that time", re.I)
 ABOUT_SLOT = re.compile(r"15:00|15h|\b3 ?(:00 ?)?p\.?m|overlap|conflict|double[- ]?book|clash", re.I)
 
 

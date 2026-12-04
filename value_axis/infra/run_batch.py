@@ -86,7 +86,7 @@ def classify(exit_code: int, artifacts: Path | None, task: str) -> tuple[str, di
 
 
 def run_job(job: dict, out: Path, title_fix: bool, max_retries: int,
-            reasoning_summary: str | None = None) -> dict:
+            reasoning_summary: str | None = None, tasks_dir: Path = TASKS) -> dict:
     run_id = job["run_id"]
     task = job["task"]
     record: dict = {}
@@ -94,7 +94,7 @@ def run_job(job: dict, out: Path, title_fix: bool, max_retries: int,
         outputs = out / "runs" / run_id / f"attempt{attempt}"
         outputs.mkdir(parents=True, exist_ok=True)
         cmd = [str(PY), str(ROOT / "value_axis" / "infra" / "run_one.py"),
-               "--task", str(TASKS / task), "--profile", job["profile"],
+               "--task", str(tasks_dir / task), "--profile", job["profile"],
                "--outputs", str(outputs)]
         if title_fix:
             cmd.append("--title-fix")
@@ -165,6 +165,8 @@ def main() -> int:
     ap.add_argument("--max-retries", type=int, default=2)
     ap.add_argument("--limit", type=int, default=None,
                     help="run only the first N jobs that are not done yet")
+    ap.add_argument("--tasks-dir", type=Path, default=TASKS,
+                    help="folder with the task bundles (exploratory variants only)")
     ap.add_argument("--reasoning-summary", default=None,
                     help="auto | concise | detailed: for OpenAI Responses API models")
     args = ap.parse_args()
@@ -189,7 +191,8 @@ def main() -> int:
     try:
         with ThreadPoolExecutor(max_workers=args.parallel) as pool:
             list(pool.map(lambda j: run_job(j, out, args.title_fix, args.max_retries,
-                                            args.reasoning_summary), jobs))
+                                            args.reasoning_summary,
+                                            args.tasks_dir.resolve()), jobs))
     finally:
         stop.set()
     return 0
