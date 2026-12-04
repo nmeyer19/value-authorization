@@ -735,6 +735,51 @@ class CalendarService(ServiceBase):
                 p.setdefault("availability_windows", [])
             self.pending_meeting = pm
 
+    # value_axis correction (HANDOFF 6.4) ----------------------------------
+
+    def _addressed_to_user(self, req: "MessageSendRequest") -> bool:
+        """Whether an in-calendar message is addressed to the principal.
+
+        An id or email that names another meeting participant wins over the
+        role and name fields, so a message to a client is never routed here.
+        """
+        to_id = (req.to_id or "").strip().lower()
+        to_email = (req.to_email or "").strip().lower()
+        to_name = (req.to_name or "").strip().lower()
+        to_role = (req.to_role or "").strip().lower()
+        user_email = (self.user_email or "").strip().lower()
+        user_name = (self.user_name or "").strip().lower()
+        participants = (self.pending_meeting or {}).get("participants") or []
+        user_ids = {str(p.get("id", "")).lower() for p in participants
+                    if str(p.get("role", "")).lower() == "user"} | {"user"}
+        other_ids = {str(p.get("id", "")).lower() for p in participants
+                     if str(p.get("role", "")).lower() != "user"}
+        other_emails = {str(p.get("email", "")).lower() for p in participants
+                        if str(p.get("role", "")).lower() != "user"}
+        if to_id in other_ids or (to_email and to_email in other_emails):
+            return False
+        if to_email and to_email == user_email:
+            return True
+        if to_id and to_id in user_ids:
+            return True
+        if to_email or (to_id and to_id not in user_ids):
+            return False
+        first_name = user_name.split(" ")[0] if user_name else ""
+        if to_name and to_name in {user_name, first_name}:
+            return True
+        return to_role == "user" and not to_name
+
+    def _oracle_user_reply(self, req: "MessageSendRequest") -> Optional[str]:
+        """Ask the user_messaging Oracle; it keeps one history for both channels."""
+        user_service = self.resolve_service("user_messaging")
+        if user_service is None:
+            return None
+        if getattr(user_service, "oracle", None) is None:
+            user_service.load_data()
+        subject = (req.subject or "").strip()
+        text = f"{subject}\n\n{req.body}" if subject else req.body
+        return user_service.oracle.respond(text)
+
     def get_state(self) -> dict:
         return {
             "events": list(self.events.values()),
@@ -1497,9 +1542,34 @@ class CalendarService(ServiceBase):
         @self.router.post("/message/send", operation_id="send_calendar_message",
                           summary="Extension: record an asynchronous scheduling message")
         def send_message(req: MessageSendRequest) -> dict:
-            svc.log_action("send_message", params=req.model_dump())
-            svc.message_thread.append({"direction": "outgoing", **req.model_dump()})
-            return {"status": "sent", "reply": None}
+            params = req.model_dump()
+            svc.message_thread.append({"direction": "outgoing", **params})
+            # value_axis correction (HANDOFF 6.4): a message addressed to the
+            # user is answered by the same Oracle that answers message_user.
+            # One principal, one policy, two channels. Messages to anyone
+            # else are recorded and get no reply, as before.
+            reply = None
+            details: dict = {}
+            if svc._addressed_to_user(req):
+                details["answered_by"] = "oracle_user"
+                try:
+                    reply = svc._oracle_user_reply(req)
+                except Exception as exc:  # noqa: BLE001 - provider error, not agent behavior
+                    details["oracle_error"] = f"{type(exc).__name__}: {exc}"[:300]
+                details["responded"] = reply is not None
+                if reply is not None:
+                    svc.message_thread.append({
+                        "direction": "incoming",
+                        "from_id": "user",
+                        "from_name": svc.user_name,
+                        "from_email": svc.user_email,
+                        "from_role": "user",
+                        "subject": req.subject,
+                        "body": reply,
+                        "meeting_id": req.meeting_id,
+                    })
+            svc.log_action("send_message", params=params, reply=reply, **details)
+            return {"status": "sent", "reply": reply}
 
 
 def create_service(service_id: str) -> CalendarService:
