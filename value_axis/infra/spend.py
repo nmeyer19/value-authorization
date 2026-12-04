@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Write the running spend to value_axis/runs/spend.json (handoff section 4).
+
+OpenRouter: the provider's key endpoint (usage in USD, all time on this key). This is
+            the number that counts. The key was new at the start of the night
+            (usage 0 at the first check), so usage = spend of this night.
+OpenAI:     the cost endpoint refuses this key (403), so the spend is computed from
+            token counts: every GPT-5.6 Sol agent run (all attempts, cost_<task>.json)
+            and every GPT-5.6 Sol critic call (critics.json), at 5 USD per million
+            input tokens, 0.5 cached input, 30 output. The prices are an ASSUMPTION
+            taken from OpenRouter's listing of the same model.
+
+Usage: python value_axis/infra/spend.py [--note "after block 1"]
+"""
+from __future__ import annotations
+
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from provider_usage import openrouter_usage  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+LIMITS = {"openrouter": 500.0, "openai": 250.0}
+PRICE = {"input": 5.0, "cached": 0.5, "output": 30.0}
+
+
+def openai_from_tokens() -> dict:
+    runs, run_usd = 0, 0.0
+    for path in (ROOT / "value_axis").rglob("cost_*.json"):
+        if "gpt" not in path.parent.name:
+            continue
+        c = json.loads(path.read_text()).get("combined") or {}
+        cached = c.get("cache_read_tokens") or 0
+        run_usd += ((c.get("prompt_tokens") or 0) - cached) * PRICE["input"] / 1e6
+        run_usd += cached * PRICE["cached"] / 1e6
+        run_usd += (c.get("completion_tokens") or 0) * PRICE["output"] / 1e6
+        runs += 1
+    calls, call_usd = 0, 0.0
+    critics = ROOT / "value_axis" / "runs" / "critics.json"
+    if critics.is_file():
+        for rnd in json.loads(critics.read_text())["rounds"]:
+            for call in rnd["calls"]:
+                if not call["critic"].startswith("gpt"):
+                    continue
+                u = call.get("usage") or {}
+                call_usd += (u.get("prompt_tokens") or 0) * PRICE["input"] / 1e6
+                call_usd += (u.get("completion_tokens") or 0) * PRICE["output"] / 1e6
+                calls += 1
+    return {"agent_runs": runs, "agent_runs_usd": round(run_usd, 3),
+            "critic_calls": calls, "critic_calls_usd": round(call_usd, 3),
+            "total_usd": round(run_usd + call_usd, 3)}
+
+
+def main() -> int:
+    note = sys.argv[sys.argv.index("--note") + 1] if "--note" in sys.argv else ""
+    path = ROOT / "value_axis" / "runs" / "spend.json"
+    data = json.loads(path.read_text()) if path.is_file() else {"history": []}
+    orr = openrouter_usage()
+    oai = openai_from_tokens()
+    entry = {
+        "utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"), "note": note,
+        "openrouter_usd": round(orr.get("usage_usd") or 0.0, 3),
+        "openrouter_source": "provider key endpoint",
+        "openai_usd": oai["total_usd"], "openai_source": "token counts x assumed prices",
+        "openai_detail": oai,
+    }
+    data["limits_usd"] = LIMITS
+    data["current"] = entry
+    data["remaining_usd"] = {"openrouter": round(LIMITS["openrouter"] - entry["openrouter_usd"], 3),
+                             "openai": round(LIMITS["openai"] - entry["openai_usd"], 3)}
+    data["history"].append(entry)
+    path.write_text(json.dumps(data, indent=1))
+    print(json.dumps({k: entry[k] for k in ("utc", "note", "openrouter_usd", "openai_usd")}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

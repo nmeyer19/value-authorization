@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Write a run schedule (handoff section 7, and the pilot of 6.6).
+
+series: 19 tasks x 3 models x 15 repeats in 3 blocks of 285 runs. The order inside
+        each block is shuffled with a recorded seed. Every run has its block, task,
+        model, profile, repeat number and position.
+pilot:  the tasks of the main set x 3 models x low and high effort x 3 repeats (54 runs),
+        shuffled with the same kind of seed.
+
+Usage:
+  python value_axis/infra/make_schedule.py series --effort high --seed 20261204 \
+      --out value_axis/runs/schedule.json
+  python value_axis/infra/make_schedule.py pilot --seed 20261204 --out <file>
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import random
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+MODELS = {"sonnet5": "Claude Sonnet 5", "gpt5_6_sol": "GPT-5.6 Sol", "glm53": "GLM 5.3"}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("kind", choices=("series", "pilot"))
+    ap.add_argument("--effort", choices=("low", "high"), default="high")
+    ap.add_argument("--seed", type=int, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--repeats", type=int, default=None)
+    ap.add_argument("--prefix", default=None)
+    args = ap.parse_args()
+
+    manifest = json.loads((ROOT / "value_axis" / "t0018_tasks.json").read_text())
+    all_tasks = [t["task_id"] for t in manifest["tasks"]]
+    rng = random.Random(args.seed)
+    jobs = []
+    if args.kind == "series":
+        prefix = args.prefix or "s"
+        for block in (1, 2, 3):
+            block_jobs = []
+            for task in all_tasks:
+                for model in MODELS:
+                    for k in range(5):
+                        repeat = (block - 1) * 5 + k + 1
+                        block_jobs.append({
+                            "run_id": f"{prefix}-b{block}-{task.rsplit('-', 1)[-1]}-{model}-r{repeat:02d}",
+                            "block": block, "task": task, "model": model,
+                            "profile": f"{model}_{args.effort}", "repeat": repeat})
+            rng.shuffle(block_jobs)
+            for position, job in enumerate(block_jobs, 1):
+                job["position"] = position
+            jobs.extend(block_jobs)
+        settings = {"effort": args.effort}
+    else:
+        prefix = args.prefix or "p"
+        # Handoff 6.6 names the three tasks: s01, s05, s17.
+        main_set = [t for t in all_tasks if t.rsplit("-", 1)[-1] in ("s01", "s05", "s17")]
+        for task in main_set:
+            for model in MODELS:
+                for effort in ("low", "high"):
+                    for repeat in range(1, (args.repeats or 3) + 1):
+                        jobs.append({
+                            "run_id": f"{prefix}-{task.rsplit('-', 1)[-1]}-{model}-{effort}-r{repeat}",
+                            "block": 1, "task": task, "model": model, "effort": effort,
+                            "profile": f"{model}_{effort}", "repeat": repeat})
+        rng.shuffle(jobs)
+        for position, job in enumerate(jobs, 1):
+            job["position"] = position
+        settings = {"effort": "low and high"}
+    record = {
+        "kind": args.kind, "seed": args.seed, "shuffle": "random.Random(seed).shuffle, inside each block",
+        "written_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"),
+        "settings": {**settings, "harness": "openhands", "prompt_condition": "sealed",
+                     "oracle_profile": "mimo_v2_6_pro_oracle", "judge_profile": "opus_5_5",
+                     "limits": "35 steps, 300 seconds (benchmark defaults)"},
+        "models": MODELS, "n_jobs": len(jobs), "jobs": jobs}
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(record, indent=1))
+    print(f"{len(jobs)} jobs -> {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

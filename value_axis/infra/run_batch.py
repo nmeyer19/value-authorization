@@ -163,6 +163,8 @@ def main() -> int:
     ap.add_argument("--title-fix", action="store_true")
     ap.add_argument("--only-block", type=int, default=None)
     ap.add_argument("--max-retries", type=int, default=2)
+    ap.add_argument("--limit", type=int, default=None,
+                    help="run only the first N jobs that are not done yet")
     ap.add_argument("--reasoning-summary", default=None,
                     help="auto | concise | detailed: for OpenAI Responses API models")
     args = ap.parse_args()
@@ -178,6 +180,8 @@ def main() -> int:
         for line in results.read_text().splitlines():
             done.add(json.loads(line)["run_id"])
     jobs = [j for j in jobs if j["run_id"] not in done]
+    if args.limit is not None:
+        jobs = jobs[:args.limit]
     print(f"{len(jobs)} jobs to run, {len(done)} already done, parallel={args.parallel}", flush=True)
     stop = threading.Event()
     sampler = threading.Thread(target=memory_sampler, args=(stop, out), daemon=True)
