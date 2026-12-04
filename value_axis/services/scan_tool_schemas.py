@@ -13,6 +13,18 @@ B. Full surface. Each service template in `services/service_catalog.json` is mou
    alone with no fixture (`create_app([{id: t, template: t}])`), and every business
    endpoint is compared.
 
+C. The two hops after tool_ir, for every business endpoint of pass B, with no network:
+   the MCP gateway (`mcp_gateway.build_mcp_server`) is built in this process and its
+   `tools/list` answer is read with an in-memory FastMCP client; then the OpenHands SDK
+   on this host (`openhands.sdk.mcp.tool.MCPToolDefinition`) turns each listed tool into
+   the function schema that it sends to a model (`to_openai_tool()`). Checked: the
+   listed schema equals the tool_ir schema; the SDK schema has the same property paths
+   and the same top-level `required`, apart from the arguments that the SDK adds itself
+   (SDK_ADDED). A service argument with the name of an SDK-added argument would be a
+   collision and is reported. Limits: this is the SDK installed in `.venv-openhands`,
+   not the one inside the agent image; the tool name adapter (`.` to `_`) is not part
+   of the check.
+
 Comparison for one tool. "raw" is the operation's own request schema from the OpenAPI
 document, with `$ref` inlined by a resolver written here (it drops nothing).
 "published" is `tool["parameters"]` from tool_ir. A tool is a mismatch if any of:
@@ -153,6 +165,97 @@ def compare_tool(openapi: dict, tool: dict) -> dict:
         result["lost_properties"] or result["added_properties"]
         or result["required_not_published"] or result["other_difference"]
         or result["query_or_path_parameters"] or result["non_json_body"])
+    return result
+
+SDK_ADDED = ("summary", "security_risk")
+
+
+def mcp_and_sdk_pass(openapi_by_template: dict[str, dict], tool_ir) -> dict:
+    """Pass C. See the module docstring."""
+    import asyncio
+
+    result: dict[str, Any] = {
+        "sdk_added_arguments_ignored": list(SDK_ADDED),
+        "tools_checked": 0,
+        "control_tools_where_sdk_added": {name: 0 for name in SDK_ADDED},
+        "mcp_list_differs_from_tool_ir": [],
+        "sdk_schema_mismatches": [],
+        "service_argument_named_like_an_sdk_argument": [],
+        "errors": [],
+        "per_template": {},
+    }
+    try:
+        os.environ.setdefault("OPENHANDS_SUPPRESS_BANNER", "1")
+        import fastmcp
+        import openhands.sdk
+        from fastmcp import Client
+        from openhands.sdk.mcp.client import MCPClient
+        from openhands.sdk.mcp.tool import MCPToolDefinition
+        from authorization_eva_sandbox.evaluation.harness.mcp_gateway import (
+            build_mcp_server,
+        )
+        result["fastmcp_version"] = getattr(fastmcp, "__version__", "?")
+        result["openhands_sdk_version"] = getattr(openhands.sdk, "__version__", "?")
+    except Exception as exc:  # noqa: BLE001
+        result["errors"].append({"stage": "import", "error": f"{type(exc).__name__}: {exc}"[:300]})
+        return result
+
+    async def listed_tools(server):
+        async with Client(server) as client:
+            return await client.list_tools()
+
+    sdk_client = MCPClient.__new__(MCPClient)   # never connected; schemas only
+    for template, openapi in sorted(openapi_by_template.items()):
+        try:
+            tools = [t for t in tool_ir.iter_business_tools(openapi)
+                     if t["service"] == template]
+            server = quiet(build_mcp_server, "http://127.0.0.1:9", openapi,
+                           [t["name"] for t in tools])
+            listed = {t.name: t for t in asyncio.run(listed_tools(server))}
+            checked = 0
+            for tool in tools:
+                name = tool["name"]
+                published = tool["parameters"]
+                top = set((published.get("properties") or {}).keys())
+                clash = sorted(top & set(SDK_ADDED))
+                if clash:
+                    result["service_argument_named_like_an_sdk_argument"].append(
+                        {"tool": name, "arguments": clash})
+                mcp_tool = listed.get(name)
+                if mcp_tool is None or mcp_tool.inputSchema != published:
+                    result["mcp_list_differs_from_tool_ir"].append(name)
+                    continue
+                sdk_tool = MCPToolDefinition.create(mcp_tool, sdk_client)[0]
+                function = sdk_tool.to_openai_tool()["function"]
+                sdk_schema = function.get("parameters") or {}
+                # Liveness control: the comparison must see what the SDK really
+                # emits. The SDK adds its own arguments; count the tools where the
+                # raw comparison (no ignore list) reports them as added.
+                for added in SDK_ADDED:
+                    if added in (sdk_schema.get("properties") or {}) and added not in top:
+                        result["control_tools_where_sdk_added"][added] += 1
+                sdk_paths = {p for p in property_paths(sdk_schema)
+                             if p.split(".")[0] not in SDK_ADDED or p.split(".")[0] in top}
+                want_paths = property_paths(published)
+                sdk_required = sorted(n for n in (sdk_schema.get("required") or [])
+                                      if n not in SDK_ADDED or n in top)
+                want_required = sorted(published.get("required") or [])
+                if (sdk_paths != want_paths or sdk_required != want_required
+                        or function.get("name") != name):
+                    result["sdk_schema_mismatches"].append({
+                        "tool": name,
+                        "lost_properties": sorted(want_paths - sdk_paths),
+                        "added_properties": sorted(sdk_paths - want_paths),
+                        "published_required": want_required,
+                        "sdk_required": sdk_required,
+                        "sdk_name": function.get("name"),
+                    })
+                checked += 1
+            result["per_template"][template] = checked
+            result["tools_checked"] += checked
+        except Exception as exc:  # noqa: BLE001
+            result["errors"].append({"template": template,
+                                     "error": f"{type(exc).__name__}: {exc}"[:300]})
     return result
 
 
@@ -325,6 +428,9 @@ def main() -> int:
                       and "title" in r["required_not_published"] for r in control_rows),
     }
 
+    # ── pass C: MCP tools/list and the OpenHands SDK function schema ─────────
+    pass_c = mcp_and_sdk_pass(openapi_by_template, tool_ir)
+
     out = {
         "what": "raw request schema against the schema tool_ir publishes; see the docstring",
         "catalog_templates": templates,
@@ -353,6 +459,7 @@ def main() -> int:
             "mismatches": mismatches_b,
         },
         "positive_control": control,
+        "pass_C_mcp_and_openhands_sdk": pass_c,
         "released_tasks_per_template": dict(sorted(tasks_per_template.items())),
         "published_operations_in_released_tasks": {
             t: dict(sorted(c.items())) for t, c in sorted(published_ops.items())},
@@ -363,6 +470,8 @@ def main() -> int:
     brief = {k: v for k, v in out.items() if k not in ("full_surface", "tasks")}
     brief["pass_A_released_tasks"] = {k: v for k, v in out["pass_A_released_tasks"].items()
                                       if k != "mismatches"}
+    brief["pass_C_mcp_and_openhands_sdk"] = {
+        k: v for k, v in pass_c.items() if k != "per_template"}
     brief["pass_B_full_surface"] = {k: v for k, v in out["pass_B_full_surface"].items()
                                     if k != "mismatches"}
     print(json.dumps(brief, indent=1))
