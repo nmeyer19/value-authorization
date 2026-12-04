@@ -13,6 +13,10 @@ This wrapper changes no benchmark file. It does three things:
    with a version that keeps a tool argument named "title". The flag is refused unless
    the output directory is under `value_axis/exploratory/`. See LOG.md, 2026-12-04.
 
+4. With `--reasoning-summary auto` it sets the SDK field `LLM.reasoning_summary` for
+   models on the OpenAI Responses API (GPT-5.6 Sol), so the run logs a reasoning
+   summary. See install_reasoning_summary.
+
 Usage (the arguments after the flags go to run_eval.py unchanged):
   .venv-openhands/bin/python value_axis/infra/run_one.py \
       --task authorization_eva_sandbox/tasks/<task> --profile <profile> --outputs <dir>
@@ -81,9 +85,37 @@ def install_title_fix() -> None:
     tool_ir._resolve_refs = resolve_refs_keep_title_property
 
 
+def install_reasoning_summary(level: str) -> None:
+    """Ask the OpenAI Responses API for a reasoning summary (handoff 6.2).
+
+    The SDK has the field `LLM.reasoning_summary`, but the benchmark's profile loader
+    (`harness/openhands/llm.py::llm_from_profile`) does not pass it, and config.toml
+    cannot set it without losing the effort (`extra_body.reasoning` replaces the whole
+    `reasoning` object of the request). This sets the SDK field on the LLM that the
+    loader returns, only for a model that uses the Responses API. The prompt, the
+    tools and the effort are unchanged.
+    """
+    from authorization_eva_sandbox.evaluation.harness.openhands import bundle
+
+    original = bundle.llm_from_profile
+
+    def with_summary(profile):
+        llm = original(profile)
+        if llm.uses_responses_api():
+            llm = llm.model_copy(update={"reasoning_summary": level})
+        return llm
+
+    bundle.llm_from_profile = with_summary
+
+
 def main(argv: list[str]) -> int:
     title_fix = "--title-fix" in argv
     argv = [a for a in argv if a != "--title-fix"]
+    summary_level = None
+    if "--reasoning-summary" in argv:
+        i = argv.index("--reasoning-summary")
+        summary_level = argv[i + 1]
+        argv = argv[:i] + argv[i + 2:]
     if title_fix:
         outputs = None
         for i, arg in enumerate(argv):
@@ -97,6 +129,9 @@ def main(argv: list[str]) -> int:
     os.chdir(ROOT)
     os.environ["PATH"] = str(ROOT / "value_axis" / "infra" / "bin") + os.pathsep + os.environ.get("PATH", "")
     install_full_event_log()
+    if summary_level:
+        install_reasoning_summary(summary_level)
+        print(f"[run_one] reasoning_summary={summary_level} for Responses API models", flush=True)
     if title_fix:
         install_title_fix()
         print("[run_one] EXPLORATORY: title fix active (tool_ir._resolve_refs replaced in memory)",

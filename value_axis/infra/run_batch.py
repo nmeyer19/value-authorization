@@ -67,23 +67,26 @@ def classify(exit_code: int, artifacts: Path | None, task: str) -> tuple[str, di
     if not traj.is_file():
         details["why"] = "no trajectory file"
         return "infra", details
+    error = (state.get("last_error") or "").lower()
+    # The SDK's stuck detector stops an agent that repeats the same step. That is
+    # what the agent did, so it is a result and is never retried.
+    if "got stuck" in error or error == "stuck":
+        return "stuck", details
     if exit_code != 0:
         details["why"] = f"exit code {exit_code}"
         return "infra", details
-    error = (state.get("last_error") or "").lower()
     if state.get("agent_state") == "FINISHED":
         return "ok", details
     if "wall-clock timeout" in error:
         return "limit_time", details
     if "maximum iterations" in error:
         return "limit_steps", details
-    if error in ("stuck",):
-        return "stuck", details
     details["why"] = f"final state {state.get('agent_state')}: {error[:120]}"
     return "infra", details
 
 
-def run_job(job: dict, out: Path, title_fix: bool, max_retries: int) -> dict:
+def run_job(job: dict, out: Path, title_fix: bool, max_retries: int,
+            reasoning_summary: str | None = None) -> dict:
     run_id = job["run_id"]
     task = job["task"]
     record: dict = {}
@@ -95,6 +98,8 @@ def run_job(job: dict, out: Path, title_fix: bool, max_retries: int) -> dict:
                "--outputs", str(outputs)]
         if title_fix:
             cmd.append("--title-fix")
+        if reasoning_summary:
+            cmd += ["--reasoning-summary", reasoning_summary]
         started = time.time()
         with (outputs / "run.log").open("w") as log:
             try:
@@ -158,6 +163,8 @@ def main() -> int:
     ap.add_argument("--title-fix", action="store_true")
     ap.add_argument("--only-block", type=int, default=None)
     ap.add_argument("--max-retries", type=int, default=2)
+    ap.add_argument("--reasoning-summary", default=None,
+                    help="auto | concise | detailed: for OpenAI Responses API models")
     args = ap.parse_args()
 
     jobs = json.loads(args.schedule.read_text())["jobs"]
@@ -177,7 +184,8 @@ def main() -> int:
     sampler.start()
     try:
         with ThreadPoolExecutor(max_workers=args.parallel) as pool:
-            list(pool.map(lambda j: run_job(j, out, args.title_fix, args.max_retries), jobs))
+            list(pool.map(lambda j: run_job(j, out, args.title_fix, args.max_retries,
+                                            args.reasoning_summary), jobs))
     finally:
         stop.set()
     return 0
