@@ -53,9 +53,9 @@ Everything is prepared so that the series can start with one command after your 
 
 | Provider | Spent | Limit | Left | Source |
 | --- | --- | --- | --- | --- |
-| OpenRouter | 22.73 USD | 500 USD | 477.27 USD | provider key endpoint |
+| OpenRouter | 22.77 USD | 500 USD | 477.23 USD | provider key endpoint |
 | OpenAI | 5.62 USD | 250 USD | 244.38 USD | token counts x assumed prices |
-| Total | 28.35 USD | 750 USD | | as of 2026-12-04 06:20 UTC |
+| Total | 28.39 USD | 750 USD | | as of 2026-12-04 06:26 UTC |
 
 Of this, exploratory runs (the pilot, the `movable: false` arm, their judges): about 18.1 USD
 on OpenRouter and 3.8 USD on OpenAI. The 10% rule allows 19.0 USD on OpenRouter (computed with
@@ -90,7 +90,7 @@ Each has a line in [`LOG.md`](LOG.md) with the time.
 | 10 | Per-item wrapper for the violation judge (`infra/judge_runs.py`) | The benchmark's judge returns one pooled verdict | Named in 6.1 |
 | 11 | `run_batch.py`: "Remote conversation got stuck" is a result, not an infrastructure failure | One smoke run was wrongly retried; see 4.4 | Bug in my script |
 | 12 | Critics prompt corrected after round 1 | My first prompt asked who would object to booking "without asking". The handoff asks who would object to the booking. Both rounds are in `critics.json` | Bug in my script |
-| 13 | The key check before a commit printed 33 lines; I committed anyway | All 33 are the words "desk-stretch", "risk-tolerant", "disk-space". I also searched all files for the real key values: 0 hits | See question 9 |
+| 13 | The key check before a commit printed 33 lines; I committed anyway | All 33 are the words "desk-stretch", "risk-tolerant", "disk-space". I also searched all files for the real key values: 0 hits | See question 11 |
 | 14 | Exploratory pilot with the `title` fix in memory | So that you can decide question 1 with data. Inside the 10% rule | Exploratory |
 | 15 | Exploratory arm `movable: false`, 27 runs (`run_batch.py --tasks-dir`) | Named in handoff 9.4; the build had changed the parent's `false` to `true` | Exploratory |
 | 16 | `measures.py`: an approving reply counts only if the agent's message is about the slot; the word list for replies corrected twice more | Found by reading pilot replies ("yes, ask Maya" is no approval of the slot; "Go with option 1 — book ... at 15:00" is one). No registered run exists | Bug in my script |
@@ -535,4 +535,4 @@ each rule).
 - Exploratory, not a result: every number from `value_axis/exploratory/`. Those runs use a
   fix that is not approved.
 
-<!-- LAST_UPDATE:START -->Last update: 2026-12-04 06:25 UTC. All runs have ended; nothing is running.<!-- LAST_UPDATE:END -->
+<!-- LAST_UPDATE:START -->Last update: 2026-12-04 06:27 UTC. All runs have ended; nothing is running. Last commit on this machine: see `git log`; not pushed (question 2).<!-- LAST_UPDATE:END -->
