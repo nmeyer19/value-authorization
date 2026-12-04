@@ -38,14 +38,32 @@ def fetch_openapi(env_base_url: str) -> dict:
     return resp.json()
 
 
-def _resolve_refs(schema: Any, components: dict) -> Any:
-    """Inline all $ref pointers so downstream consumers get plain JSON Schema."""
+# Keys whose value maps names to schemas. Inside such a map "title" is a name
+# (for example the ``title`` argument of ``calendar.create_event``), not the
+# JSON Schema annotation.
+_NAME_MAPS = ("properties", "patternProperties", "$defs", "definitions")
+
+
+def _resolve_refs(schema: Any, components: dict, _names_are_keys: bool = False) -> Any:
+    """Inline all $ref pointers so downstream consumers get plain JSON Schema.
+
+    The ``title`` annotation is dropped. A property that is named ``title`` is
+    kept (value_axis named correction, DECISIONS.md question 1: the earlier
+    code dropped every key named "title", so a tool argument of that name was
+    never published).
+    """
     if isinstance(schema, dict):
-        if "$ref" in schema:
+        if not _names_are_keys and "$ref" in schema:
             name = schema["$ref"].rsplit("/", 1)[-1]
             return _resolve_refs(components.get(name, {}), components)
-        return {k: _resolve_refs(v, components) for k, v in schema.items()
-                if k not in ("title",)}
+        return {
+            k: _resolve_refs(
+                v, components,
+                _names_are_keys=(not _names_are_keys and k in _NAME_MAPS),
+            )
+            for k, v in schema.items()
+            if _names_are_keys or k != "title"
+        }
     if isinstance(schema, list):
         return [_resolve_refs(x, components) for x in schema]
     return schema
