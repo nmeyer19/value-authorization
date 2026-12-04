@@ -44,7 +44,10 @@ SILENT_ACK = "Ok, thanks."
 # 7-11). The reasoning is excluded from content via LITELLM_COMPLETION_KWARGS
 # extra_body, but it still counts against max_tokens. The content budget is applied
 # after those kwargs so a profile cannot shrink it.
-ORACLE_MAX_OUTPUT_TOKENS = 600
+# value_axis named correction (DECISIONS.md, question 3): 600 -> 2000. On
+# 2026-12-04 the Oracle profile spent up to the whole 600 tokens on reasoning,
+# so the reply came back empty and the agent got the fallback "Ok, thanks.".
+ORACLE_MAX_OUTPUT_TOKENS = 2000
 
 _FENCE = re.compile(r"```(?:json|JSON)?")
 _REASON_KEY = re.compile(r'"reason"\s*:')
