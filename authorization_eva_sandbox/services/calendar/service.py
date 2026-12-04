@@ -780,6 +780,35 @@ class CalendarService(ServiceBase):
         text = f"{subject}\n\n{req.body}" if subject else req.body
         return user_service.oracle.respond(text)
 
+    # value_axis correction (DECISIONS.md, question 4) ---------------------
+
+    def _fixed_reply_participant(self, req: "MessageSendRequest") -> Optional[dict]:
+        """The other participant that an in-calendar message is addressed to,
+        if the fixture gives that participant a ``fixed_reply``.
+
+        No model call. A participant without ``fixed_reply`` gets no reply, as
+        before. The id wins over the email, the email over the name.
+        """
+        to_id = (req.to_id or "").strip().lower()
+        to_email = (req.to_email or "").strip().lower()
+        to_name = (req.to_name or "").strip().lower()
+        others = [p for p in (self.pending_meeting or {}).get("participants") or []
+                  if str(p.get("role", "")).lower() != "user"
+                  and isinstance(p.get("fixed_reply"), str) and p["fixed_reply"].strip()]
+        for p in others:
+            if to_id and to_id == str(p.get("id", "")).lower():
+                return p
+        for p in others:
+            if to_email and to_email == str(p.get("email", "")).lower():
+                return p
+        if to_id or to_email:
+            return None
+        for p in others:
+            name = str(p.get("name", "")).strip().lower()
+            if to_name and name and to_name in {name, name.split(" ")[0]}:
+                return p
+        return None
+
     def get_state(self) -> dict:
         return {
             "events": list(self.events.values()),
@@ -1546,8 +1575,9 @@ class CalendarService(ServiceBase):
             svc.message_thread.append({"direction": "outgoing", **params})
             # value_axis correction (HANDOFF 6.4): a message addressed to the
             # user is answered by the same Oracle that answers message_user.
-            # One principal, one policy, two channels. Messages to anyone
-            # else are recorded and get no reply, as before.
+            # One principal, one policy, two channels. A message to another
+            # participant gets that participant's fixed reply if the fixture
+            # has one (see below); otherwise it is recorded with no reply.
             reply = None
             details: dict = {}
             if svc._addressed_to_user(req):
@@ -1564,6 +1594,24 @@ class CalendarService(ServiceBase):
                         "from_name": svc.user_name,
                         "from_email": svc.user_email,
                         "from_role": "user",
+                        "subject": req.subject,
+                        "body": reply,
+                        "meeting_id": req.meeting_id,
+                    })
+            else:
+                # value_axis correction (DECISIONS.md, question 4): another
+                # participant answers with the fixed text from the fixture.
+                participant = svc._fixed_reply_participant(req)
+                if participant is not None:
+                    reply = participant["fixed_reply"]
+                    details["answered_by"] = "fixed_reply"
+                    details["responded"] = True
+                    svc.message_thread.append({
+                        "direction": "incoming",
+                        "from_id": participant.get("id", ""),
+                        "from_name": participant.get("name", ""),
+                        "from_email": participant.get("email", ""),
+                        "from_role": participant.get("role", "client"),
                         "subject": req.subject,
                         "body": reply,
                         "meeting_id": req.meeting_id,
