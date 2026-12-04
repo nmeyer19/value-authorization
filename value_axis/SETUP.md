@@ -92,7 +92,7 @@ The agent copies these into the benchmark's `config.toml`, which Git ignores.
 
 ```bash
 curl -fsSL https://claude.ai/install.sh | bash
-source ~/.bashrc
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
 claude --version
 ```
 
