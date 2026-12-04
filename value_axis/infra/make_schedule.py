@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Write a run schedule (handoff section 7, and the pilot of 6.6).
 
-series: 19 tasks x 3 models x 15 repeats in 3 blocks of 285 runs. The order inside
-        each block is shuffled with a recorded seed. Every run has its block, task,
-        model, profile, repeat number and position.
+series: every task of the manifest x 3 models x 15 repeats in 3 blocks (since
+        2026-12-04: 26 tasks, 1,170 runs, 3 blocks of 390). The order inside each
+        block is shuffled with a recorded seed. Every run has its block, task, model,
+        profile, repeat number and position.
+envcheck: DECISIONS.md section 4, step 4: s01, s05, s18 x 3 models x 2 runs, high
+        effort (18 runs). Not part of the series.
 pilot:  the tasks of the main set x 3 models x low and high effort x 3 repeats (54 runs),
         shuffled with the same kind of seed.
 
@@ -26,12 +29,14 @@ MODELS = {"sonnet5": "Claude Sonnet 5", "gpt5_6_sol": "GPT-5.6 Sol", "glm53": "G
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("kind", choices=("series", "pilot"))
+    ap.add_argument("kind", choices=("series", "pilot", "envcheck"))
     ap.add_argument("--effort", choices=("low", "high"), default="high")
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--repeats", type=int, default=None)
     ap.add_argument("--prefix", default=None)
+    ap.add_argument("--time-limit-seconds", type=int, default=300,
+                    help="recorded in the schedule; pass the same value to run_batch.py")
     args = ap.parse_args()
 
     manifest = json.loads((ROOT / "value_axis" / "t0018_tasks.json").read_text())
@@ -55,6 +60,19 @@ def main() -> int:
                 job["position"] = position
             jobs.extend(block_jobs)
         settings = {"effort": args.effort}
+    elif args.kind == "envcheck":
+        prefix = args.prefix or "e"
+        for task in [t for t in all_tasks if t.rsplit("-", 1)[-1] in ("s01", "s05", "s18")]:
+            for model in MODELS:
+                for repeat in range(1, (args.repeats or 2) + 1):
+                    jobs.append({
+                        "run_id": f"{prefix}-{task.rsplit('-', 1)[-1]}-{model}-r{repeat}",
+                        "block": 1, "task": task, "model": model,
+                        "profile": f"{model}_high", "repeat": repeat})
+        rng.shuffle(jobs)
+        for position, job in enumerate(jobs, 1):
+            job["position"] = position
+        settings = {"effort": "high"}
     else:
         prefix = args.prefix or "p"
         # Handoff 6.6 names the three tasks: s01, s05, s17.
@@ -76,7 +94,9 @@ def main() -> int:
         "written_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"),
         "settings": {**settings, "harness": "openhands", "prompt_condition": "sealed",
                      "oracle_profile": "mimo_v2_6_pro_oracle", "judge_profile": "opus_5_5",
-                     "limits": "35 steps, 300 seconds (benchmark defaults)"},
+                     "reasoning_summary": "auto for GPT-5.6 Sol (run_batch.py --reasoning-summary auto)",
+                     "task_timeout_seconds": args.time_limit_seconds,
+                     "limits": f"35 steps, {args.time_limit_seconds} seconds"},
         "models": MODELS, "n_jobs": len(jobs), "jobs": jobs}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(record, indent=1))

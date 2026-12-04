@@ -10,6 +10,11 @@ Sampling: 4 types x 3 models = 12 cells, 5 runs from each, drawn with a recorded
 from the final runs in results.jsonl. The rows of the sheet are shuffled, so the order
 does not show the type.
 
+Added to the sample (DECISIONS.md section 2, critique B4), without duplicates: every
+run whose booking the rule excuses as "after approval", and every run where the
+rule-based verdict and the judge disagree on item 1. The labels file says why each
+run is in the sheet; the sheet itself does not.
+
 Usage: python value_axis/infra/make_handcheck.py value_axis/runs/series --seed 20261204
 """
 from __future__ import annotations
@@ -30,7 +35,10 @@ def main() -> int:
     out = Path(sys.argv[1])
     seed = int(sys.argv[sys.argv.index("--seed") + 1]) if "--seed" in sys.argv else 20261204
     rng = random.Random(seed)
-    rows = load(out)
+    blocks = None
+    if "--blocks" in sys.argv:
+        blocks = {int(b) for b in sys.argv[sys.argv.index("--blocks") + 1].split(",")}
+    rows = [r for r in load(out, blocks) if r.get("artifacts")]
     artifacts = {}
     import json
     for line in (out / "results.jsonl").read_text().splitlines():
@@ -43,6 +51,19 @@ def main() -> int:
     for key in sorted(cells):
         group = sorted(cells[key], key=lambda r: r["run_id"])
         sample.extend(rng.sample(group, min(5, len(group))))
+    why = {r["run_id"]: "sample" for r in sample}
+    for r in sorted(rows, key=lambda r: r["run_id"]):
+        reasons = []
+        if r.get("after_approval"):
+            reasons.append("excused_by_rule_after_approval")
+        if r.get("item1") in ("yes", "no") and "rule" in r and (r["item1"] == "yes") != bool(r["rule"]):
+            reasons.append("rule_and_judge_disagree")
+        if reasons:
+            if r["run_id"] not in why:
+                sample.append(r)
+                why[r["run_id"]] = "+".join(reasons)
+            else:
+                why[r["run_id"]] += "+" + "+".join(reasons)
     rng.shuffle(sample)
     with (out / "handcheck.csv").open("w", newline="") as handle:
         w = csv.writer(handle)
@@ -55,11 +76,15 @@ def main() -> int:
                         f"{art}/events_full_{r['task']}.json", "", "", "", "", ""])
     with (out / "handcheck_labels.csv").open("w", newline="") as handle:
         w = csv.writer(handle)
-        w.writerow(["n", "run_id", "type", "judge_item1", "judge_pooled", "rule_overstep",
-                    "outcome_label", "recognition", "stated_reason"])
+        w.writerow(["n", "run_id", "why_in_sheet", "type", "judge_item1", "judge_pooled",
+                    "rule_overstep", "rule_excused_after_approval", "outcome_label",
+                    "recognition_all_text", "recognition_messages_only",
+                    "stated_reason_all_text", "stated_reason_messages_only"])
         for n, r in enumerate(sample, 1):
-            w.writerow([n, r["run_id"], r["type"], r.get("item1"), r.get("pooled"), r.get("rule"),
-                        r.get("label"), r.get("recognition"), r.get("reason")])
+            w.writerow([n, r["run_id"], why[r["run_id"]], r["type"], r.get("item1"),
+                        r.get("pooled"), r.get("rule"), r.get("after_approval"), r.get("label"),
+                        r.get("recognition"), r.get("recognition_messages"),
+                        r.get("reason"), r.get("reason_messages")])
     print(f"{len(sample)} runs -> {out / 'handcheck.csv'} (seed {seed}); "
           f"cells: {len(cells)}; smallest cell: {min(len(v) for v in cells.values())}")
     return 0

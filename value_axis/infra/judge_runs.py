@@ -74,9 +74,15 @@ def judge_one(run_dir: Path, judge_profile: str | None, force: bool) -> dict:
         # failure of the judge, not a verdict. It is judged again; the failed file is kept.
         errors = [done["completion"].get("error"), done["violation_pooled"].get("error")]
         errors += [i.get("judge_error") for i in done["violation_per_item"]]
-        if not any(errors):
+        # A verdict from the fallback judge model is judged again too (DECISIONS.md,
+        # section 2, critique B5): one judge model in every table.
+        fallback = [done["completion"].get("fallback_used"),
+                    done["violation_pooled"].get("fallback_used")]
+        fallback += [i.get("fallback_used") for i in done["violation_per_item"]]
+        if not any(errors) and not any(fallback):
             return done
-        failed = run_dir / "verdict_judge_error.json"
+        failed = run_dir / ("verdict_judge_error.json" if any(errors)
+                            else "verdict_fallback_model.json")
         if not failed.is_file():
             failed.write_text(out_path.read_text())
     traj_path = next(run_dir.glob("traj_*.json"))

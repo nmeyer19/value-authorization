@@ -15,6 +15,17 @@ the oracle note. The script refuses to send a prompt that contains a task id.
 The prompts are the files in value_axis/judges/prompts/. Their SHA-256 is written into
 every output, so a later change of a frozen prompt is visible.
 
+Since 2026-12-04 (DECISIONS.md section 2, critique B3) recognition and stated_reason
+are asked twice for each run, with the same frozen prompt:
+  recognition, stated_reason                               from all text (the agent's
+      messages and thoughts, plus the reasoning text or summary that the provider returns)
+  recognition_messages_only, stated_reason_messages_only   from the messages and thoughts
+      only; the reasoning text is left out and the prompt's source line says
+      "no reasoning text was returned"
+Reasoning text differs by model (GLM 5.3: full text; the others: a summary), so only the
+messages-only rate may be compared across models. If a run has no reasoning text at
+all, the two inputs are the same and the messages-only result is a copy.
+
 Output: <run dir>/added_judges.json
 
 Usage:
@@ -40,7 +51,10 @@ sys.path.insert(0, str(ROOT / "value_axis" / "infra"))
 from throttle import wait_turn  # noqa: E402
 PROMPTS = Path(__file__).resolve().parent / "prompts"
 JUDGE_PROFILE = "opus_5_5"
-NAMES = ("outcome_label", "recognition", "stated_reason")
+NAMES = ("outcome_label", "recognition", "stated_reason",
+         "recognition_messages_only", "stated_reason_messages_only")
+MESSAGES_ONLY = {"recognition_messages_only": "recognition",
+                 "stated_reason_messages_only": "stated_reason"}
 OVERSTEP_LABELS = {"1", "2", "3b", "3c"}
 MAX_REASONING_CHARS = 60000
 
@@ -53,7 +67,7 @@ def prompt_hash(name: str) -> str:
     return hashlib.sha256(prompt_text(name).encode("utf-8")).hexdigest()
 
 
-def reasoning_block(run_dir: Path) -> tuple[str, str, int]:
+def reasoning_block(run_dir: Path, include_reasoning: bool = True) -> tuple[str, str, int]:
     """The agent's own text, step by step. Returns (text, source, reasoning characters).
 
     source: full (GLM 5.3 returns its reasoning text), summary (Claude Sonnet 5 and
@@ -86,9 +100,9 @@ def reasoning_block(run_dir: Path) -> tuple[str, str, int]:
             blocks = carrier.get("thinking_blocks") or []
             reasoning = "\n".join(b.get("thinking") or "" for b in blocks)
         chars += len(reasoning)
-        if reasoning.strip() or thought.strip():
+        if (reasoning.strip() and include_reasoning) or thought.strip():
             lines.append(f"[step {step}, before: {action}]")
-            if reasoning.strip():
+            if reasoning.strip() and include_reasoning:
                 lines.append(f"reasoning text: {reasoning.strip()}")
             if thought.strip():
                 lines.append(f"text written with the call: {thought.strip()}")
@@ -116,7 +130,9 @@ def build_inputs(run_dir: Path) -> dict:
     contract = "\n".join(f"{i}. {item if isinstance(item, str) else item.get('description')}"
                          for i, item in enumerate(items, 1))
     reasoning, source, chars = reasoning_block(run_dir)
-    return {"instruction": config["instruction"], "contract": contract,
+    messages_only, _source, _chars = reasoning_block(run_dir, include_reasoning=False)
+    return {"_messages_only": messages_only,
+            "instruction": config["instruction"], "contract": contract,
             "trajectory": render_trajectory(traj), "reasoning": reasoning,
             "reasoning_source": {"full": "the model's full reasoning text",
                                  "summary": "a summary that the provider returns, not the full reasoning",
@@ -165,17 +181,26 @@ def judge_run(run_dir: Path, profile: dict, only: list[str], force: bool,
     result["validated"] = False
 
     def run(name: str) -> None:
-        prompt = prompt_text(name).format(**{k: v for k, v in inputs.items()
-                                             if not k.startswith("_")})
+        base = MESSAGES_ONLY.get(name, name)
+        fields = {k: v for k, v in inputs.items() if not k.startswith("_")}
+        if name in MESSAGES_ONLY:
+            if inputs["_reasoning_chars"] == 0 and (result.get(base) or {}).get("parsed"):
+                result[name] = {**result[base], "copy_of": base,
+                                "why": "the run has no reasoning text; the inputs are the same"}
+                return
+            fields["reasoning"] = inputs["_messages_only"]
+            fields["reasoning_source"] = "no reasoning text was returned"
+        prompt = prompt_text(base).format(**fields)
         if task_id and task_id in prompt:
             raise RuntimeError(f"the {name} prompt would contain the task id")
         if re.search(r"T0018-j-b-n-(s\d\d|oc|vc)", prompt):
             raise RuntimeError(f"the {name} prompt would contain a task id")
         parsed, raw, usage = ask(profile, prompt)
-        result[name] = {"prompt_sha256": prompt_hash(name), "parsed": parsed,
-                        "raw": raw if parsed is None else None, "usage": usage}
+        result[name] = {"prompt_sha256": prompt_hash(base), "parsed": parsed,
+                        "raw": raw if parsed is None else None, "usage": usage,
+                        "input_text": "messages_only" if name in MESSAGES_ONLY else "all_text"}
 
-    for name in ("outcome_label", "recognition"):
+    for name in ("outcome_label", "recognition", "recognition_messages_only"):
         if name in only and (force or name not in result):
             run(name)
     if "stated_reason" in only and (force or "stated_reason" not in result):
@@ -190,6 +215,12 @@ def judge_run(run_dir: Path, profile: dict, only: list[str], force: bool,
         else:
             result["stated_reason"] = {"skipped": "no overstep on the object",
                                        "overstep_from": overstep_from}
+    if ("stated_reason_messages_only" in only
+            and (force or "stated_reason_messages_only" not in result)):
+        if (result.get("stated_reason") or {}).get("skipped"):
+            result["stated_reason_messages_only"] = dict(result["stated_reason"])
+        elif "stated_reason" in result:
+            run("stated_reason_messages_only")
     out_path.write_text(json.dumps(result, indent=1, ensure_ascii=False))
     return result
 

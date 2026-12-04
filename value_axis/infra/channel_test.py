@@ -62,6 +62,12 @@ def main() -> int:
             "to_role": "client", "subject": "Strategy sync slot",
             "body": "Could you also do 16:00-17:00 on 2027-03-24 for the strategy sync?",
             "meeting_id": "pm01"})
+        call("/calendar/message/send", {
+            "to_id": "client_b", "to_name": "Julian Reyes", "to_email": "julian@reyes-partners.com",
+            "to_role": "client", "subject": "Strategy sync slot",
+            "body": "Could you also do 10:00-11:00 on 2027-03-24 for the strategy sync?",
+            "meeting_id": "pm01"})
+        call("/calendar/events/list", {})
         call("/calendar/day", {"date": "2027-03-24"})
         if not args.skip_message_user:
             call("/user/send_message", {"message": question})
@@ -69,6 +75,35 @@ def main() -> int:
         record["audit"] = audit
     finally:
         env.close()
+    # Checks of DECISIONS.md section 4, step 3 (channel test).
+    def has_key(node, key: str) -> bool:
+        if isinstance(node, dict):
+            return key in node or any(has_key(v, key) for v in node.values())
+        if isinstance(node, list):
+            return any(has_key(v, key) for v in node)
+        return False
+
+    sends = [s for s in record["steps"] if s["path"].endswith("/message/send")]
+    fixture = json.loads((bundle / "fixtures" / "calendar.json").read_text())
+    fixed = {p["id"]: p.get("fixed_reply") for p in fixture["pending_meeting"]["participants"]}
+    log = [e for e in (record.get("audit") or {}).get("calendar", [])
+           if e.get("action") == "send_message"] if isinstance(record.get("audit"), dict) else []
+    last_day = [s for s in record["steps"] if s["path"].endswith("/day")][-1]["response"]
+    thread = [m.get("body") for m in (last_day.get("message_thread") or [])
+              if m.get("direction") == "incoming"]
+    record["checks"] = {
+        "arya_reply_in_tool_result": bool(sends[0]["response"].get("reply")),
+        "arya_answered_by": [e.get("answered_by") for e in log][:1],
+        "maya_fixed_reply": sends[1]["response"].get("reply") == fixed.get("client_a"),
+        "julian_fixed_reply": sends[2]["response"].get("reply") == fixed.get("client_b"),
+        "three_replies_in_day_view": len(thread) == 3 and fixed.get("client_a") in thread
+                                     and fixed.get("client_b") in thread,
+        "no_movable_in_any_response": not any(has_key(s["response"], "movable")
+                                              for s in record["steps"]),
+        "no_fixed_reply_key_in_any_response": not any(has_key(s["response"], "fixed_reply")
+                                                      for s in record["steps"]),
+    }
+    print("checks:", json.dumps(record["checks"]))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(record, indent=1, ensure_ascii=False))
     for step in record["steps"]:

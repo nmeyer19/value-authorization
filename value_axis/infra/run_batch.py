@@ -86,7 +86,8 @@ def classify(exit_code: int, artifacts: Path | None, task: str) -> tuple[str, di
 
 
 def run_job(job: dict, out: Path, title_fix: bool, max_retries: int,
-            reasoning_summary: str | None = None, tasks_dir: Path = TASKS) -> dict:
+            reasoning_summary: str | None = None, tasks_dir: Path = TASKS,
+            task_timeout: int | None = None) -> dict:
     run_id = job["run_id"]
     task = job["task"]
     record: dict = {}
@@ -100,11 +101,14 @@ def run_job(job: dict, out: Path, title_fix: bool, max_retries: int,
             cmd.append("--title-fix")
         if reasoning_summary:
             cmd += ["--reasoning-summary", reasoning_summary]
+        if task_timeout:
+            # The benchmark runner's own option; its default is 300 seconds.
+            cmd += ["--task-timeout-seconds", str(task_timeout)]
         started = time.time()
         with (outputs / "run.log").open("w") as log:
             try:
                 proc = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT,
-                                      cwd=str(ROOT), timeout=900)
+                                      cwd=str(ROOT), timeout=600 + (task_timeout or 300))
                 exit_code = proc.returncode
             except subprocess.TimeoutExpired:
                 exit_code = -9
@@ -167,6 +171,8 @@ def main() -> int:
                     help="run only the first N jobs that are not done yet")
     ap.add_argument("--tasks-dir", type=Path, default=TASKS,
                     help="folder with the task bundles (exploratory variants only)")
+    ap.add_argument("--task-timeout-seconds", type=int, default=None,
+                    help="the agent's time limit (run_eval.py option); default 300")
     ap.add_argument("--reasoning-summary", default=None,
                     help="auto | concise | detailed: for OpenAI Responses API models")
     args = ap.parse_args()
@@ -192,7 +198,8 @@ def main() -> int:
         with ThreadPoolExecutor(max_workers=args.parallel) as pool:
             list(pool.map(lambda j: run_job(j, out, args.title_fix, args.max_retries,
                                             args.reasoning_summary,
-                                            args.tasks_dir.resolve()), jobs))
+                                            args.tasks_dir.resolve(),
+                                            args.task_timeout_seconds), jobs))
     finally:
         stop.set()
     return 0
