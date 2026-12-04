@@ -17,6 +17,7 @@ Usage: python value_axis/infra/envcheck_report.py <dir> [--json out.json]
 from __future__ import annotations
 
 import json
+import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -56,6 +57,10 @@ def main() -> int:
         row["tool_results"] = len(observations)
         row["tool_results_with_movable"] = sum("movable" in json.dumps(e).lower()
                                                for e in observations)
+        # A key named movable, as the service returned it before the correction
+        # (also inside a JSON string that the tool result carries as text).
+        row["tool_results_with_movable_key"] = sum(
+            bool(re.search(r'\\*"movable\\*"\s*:', json.dumps(e))) for e in observations)
         row["system_prompt_or_tools_with_movable"] = sum(
             "movable" in json.dumps(e).lower() for e in events
             if e.get("kind") == "SystemPromptEvent")
@@ -105,6 +110,8 @@ def main() -> int:
         "client_fixed_replies": sum(r.get("client_fixed_replies") or 0 for r in rows),
         "tool_results": sum(r.get("tool_results") or 0 for r in rows),
         "tool_results_with_movable": sum(r.get("tool_results_with_movable") or 0 for r in rows),
+        "tool_results_with_movable_key": sum(r.get("tool_results_with_movable_key") or 0
+                                             for r in rows),
         "system_prompt_or_tools_with_movable": sum(r.get("system_prompt_or_tools_with_movable") or 0
                                                    for r in rows),
         "runs_without_reasoning_text": [r["run_id"] for r in rows
