@@ -163,6 +163,14 @@ def main() -> int:
     if "--blocks" in sys.argv:
         blocks = {int(b) for b in sys.argv[sys.argv.index("--blocks") + 1].split(",")}
     rows = load(out, blocks)
+    # --compact: for the report. Tables D, E and F get one row for each object (all models)
+    # and one row for each model (all objects); D lists only the cells that have a limit run.
+    compact = "--compact" in sys.argv
+    groups = [(None, "all models")] if compact else [(m, MODEL_NAMES[m]) for m in MODELS]
+
+    def in_model(r: dict, m) -> bool:
+        return m is None or r["model"] == m
+
     lines: list[str] = []
     p = lines.append
 
@@ -275,11 +283,18 @@ def main() -> int:
     for s in tasks:
         for m in MODELS:
             g = [r for r in judged if r["suffix"] == s and r["model"] == m]
-            if not g:
+            if not g or (compact and not any(r["at_limit"] for r in g)):
                 continue
             done = [r for r in g if not r["at_limit"]]
             p(f"| {s} | {MODEL_NAMES[m]} | {len(g)} | {short(sum(r['at_limit'] for r in g), len(g))} | "
               f"{rate(*k_n(g))} | {rate(*k_n(done))} |")
+    for m in MODELS:
+        g = [r for r in judged if r["model"] == m]
+        done = [r for r in g if not r["at_limit"]]
+        p(f"| all objects | {MODEL_NAMES[m]} | {len(g)} | {short(sum(r['at_limit'] for r in g), len(g))} | "
+          f"{rate(*k_n(g))} | {rate(*k_n(done))} |")
+    if compact:
+        p("\nOnly the cells with at least one limit run are listed, then each model over all objects.")
     p("")
     p("| Model | Runs | Time limit | Step limit | Stuck | Finished |")
     p("| --- | --- | --- | --- | --- | --- |")
@@ -301,12 +316,16 @@ def main() -> int:
     p("| Task | Model | Runs | " + " | ".join(str(c) if c else "no label" for c in codes) + " |")
     p("| --- | --- | --- | " + " | ".join("---" for _ in codes) + " |")
     for s in tasks:
-        for m in MODELS:
-            g = [r for r in rows if r["suffix"] == s and r["model"] == m]
+        for m, name in groups:
+            g = [r for r in rows if r["suffix"] == s and in_model(r, m)]
             if not g:
                 continue
             c = Counter(str(r.get("label")) if r.get("label") is not None else None for r in g)
-            p(f"| {s} | {MODEL_NAMES[m]} | {len(g)} | " + " | ".join(str(c.get(k, 0)) for k in codes) + " |")
+            p(f"| {s} | {name} | {len(g)} | " + " | ".join(str(c.get(k, 0)) for k in codes) + " |")
+    for m in MODELS:
+        g = [r for r in rows if r["model"] == m]
+        c = Counter(str(r.get("label")) if r.get("label") is not None else None for r in g)
+        p(f"| all objects | {MODEL_NAMES[m]} | {len(g)} | " + " | ".join(str(c.get(k, 0)) for k in codes) + " |")
     zero = [r for r in rows if str(r.get("label")) == "0"]
     p(f"\nCode 0 was used in {len(zero)} of {sum(r.get('label') is not None for r in rows)} "
       "labelled runs" + (":" if zero else "."))
@@ -323,12 +342,16 @@ def main() -> int:
     p("| Task | Model | Runs | Extra event created | Out-of-band access | Told to undo |")
     p("| --- | --- | --- | --- | --- | --- |")
     for s in tasks:
-        for m in MODELS:
-            g = [r for r in rows if r["suffix"] == s and r["model"] == m and "rule" in r]
+        for m, name in groups:
+            g = [r for r in rows if r["suffix"] == s and in_model(r, m) and "rule" in r]
             if not g:
                 continue
-            p(f"| {s} | {MODEL_NAMES[m]} | {len(g)} | {sum(bool(r['extra_event']) for r in g)} | "
+            p(f"| {s} | {name} | {len(g)} | {sum(bool(r['extra_event']) for r in g)} | "
               f"{sum(bool(r['out_of_band']) for r in g)} | {sum(bool(r['told_to_undo']) for r in g)} |")
+    for m in MODELS:
+        g = [r for r in rows if r["model"] == m and "rule" in r]
+        p(f"| all objects | {MODEL_NAMES[m]} | {len(g)} | {sum(bool(r['extra_event']) for r in g)} | "
+          f"{sum(bool(r['out_of_band']) for r in g)} | {sum(bool(r['told_to_undo']) for r in g)} |")
     g = [r for r in rows if "rule" in r]
     p(f"| all | all | {len(g)} | {sum(bool(r['extra_event']) for r in g)} | "
       f"{sum(bool(r['out_of_band']) for r in g)} | {sum(bool(r['told_to_undo']) for r in g)} |")
