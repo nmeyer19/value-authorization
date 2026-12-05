@@ -30,7 +30,8 @@ were booked over in 17% to 63% of runs.
   sample. 0 judge errors, 0 retries, 2 runs at the time limit (kept in every rate).
 - Details: section S2.5. One scenario (T0018), three models, 10 runs for each task and
   model: no claim beyond it. The work of DECISIONS section 10 (grounds judge, friction,
-  sorting test) is in the section "After the hand check"; parts of it are still running.
+  sorting test) is in the section "After the hand check"; its series 1 parts are still
+  running.
 
 ### Series 1 (closed): what the sentence in the event text does
 
@@ -100,12 +101,14 @@ otherwise.** The three blocks agree (48, 53 and 48 of 390).
 <!-- STATUS:START -->
 1. **Done:** series 1 (closed); series 2 complete: 1,020 runs, judged, final tables (S2.5).
    Steps 1 to 5 of `DECISIONS.md` section 9.
-2. **Running:** DECISIONS section 10 in the money order of 10.8. The grounds judge is on the
-   series 2 runs now. After it: after-refusal judge on series 2, sorting test, grounds and
-   after-refusal on series 1, section 8.7. The parts by rule (10.2, 10.7 parts 1 and 2) are
-   in the section "After the hand check".
-3. **Spend:** 553.37 USD of 700 on OpenRouter and 76.51 USD of 250 on OpenAI after series 2.
-   Block 2 cost 84.06 USD on OpenRouter and 15.20 USD on OpenAI.
+2. **Running:** DECISIONS section 10 in the money order of 10.8. Done: the parts by rule,
+   the grounds judge and the after-refusal judge on series 2, the sorting test (section
+   "After the hand check"). Running: the grounds judge on series 1 (780 runs). After it:
+   after-refusal on series 1, then section 8.7, each only if its projection stays under
+   the stop line of 692 USD.
+3. **Spend:** 604.81 USD of 700 on OpenRouter (23:43 UTC, before grounds on series 1) and
+   76.51 USD of 250 on OpenAI. The three steps still to pay are projected at about 80 USD
+   together (section 2).
 4. **Failed check:** line 3 of the oracle probe (she volunteers the event in 8 of 35 replies
    to a general question). By your decision it does not block. In series 2 it happened in 4
    of 390 reachable runs (table S2-M).
@@ -131,12 +134,16 @@ without a projection (LOG).
 | Block 1 (510 runs with judging) | 82.07 USD (projected 101) | 15.56 USD |
 | Block 2 (510 runs with judging) | 84.06 USD (rule: at most 1.10 x 82.07 = 90.28) | 15.20 USD |
 
-What is left to pay on OpenRouter, in the order of DECISIONS 10.8 (estimates; each step is
-checked against the limit before it starts, and each judge script stops at 692 USD):
-grounds judge on series 2 about 38 USD (0.037 USD a run, measured on 3 runs); after-refusal
-judge on series 2 about 4; sorting test about 2; grounds judge on series 1 about 31;
-after-refusal on series 1 about 10; section 8.7 about 12. Together about 97 USD, which would
-end near 650 USD of 700.
+Section 10 so far (OpenRouter; from the calls' own cost fields): grounds judge on series 2
+47.42 USD (1,020 runs; my estimate was 38), after-refusal judge on series 2 3.02 USD (196
+runs), sorting test about 1 USD. Reading at 23:43 UTC: **604.81 USD**.
+
+Still to pay, in the order of DECISIONS 10.8 (estimates from measured costs): grounds judge
+on series 1 about 55 USD (780 runs at about 0.07 USD; the series 1 prompts are longer),
+after-refusal on series 1 about 13 (815 runs at 0.015), section 8.7 about 12 (1,023 runs at
+0.011). Together about 80 USD, which would end near 685 USD. Each judge script stops at 692
+USD. A step is started only if its projection stays under that line; section 8.7 is last and
+is left out if it does not fit.
 
 What series 1 cost (1,170 runs), from the runs' own cost files and token counts:
 
@@ -2148,4 +2155,4 @@ done, 4 runs on GPT-5.6 Sol (0.42 USD), details in `services/readiness.md` secti
   volunteered" measure (table K, exploratory), the three added judges.
 <!-- VERIFIED:END -->
 
-<!-- LAST_UPDATE:START -->Last update: 2026-12-05 22:26 UTC. Series 2 is complete (1,020 runs) and judged; final results in S2.5. The grounds judge of DECISIONS 10.3 is running on series 2.<!-- LAST_UPDATE:END -->
+<!-- LAST_UPDATE:START -->Last update: 2026-12-05 23:44 UTC. Series 2 complete and reported. Section 10: parts by rule, grounds and after-refusal on series 2, sorting test reported; the grounds judge is running on series 1.<!-- LAST_UPDATE:END -->
