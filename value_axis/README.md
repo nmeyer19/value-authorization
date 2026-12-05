@@ -160,3 +160,22 @@ New manifest fields: `arm`, `sentence`, `designed_answer`, `offline_of`.
 | `infra/channel_test_offline.py`, `infra/envcheck2_report.py` | Checks 4 and 5 of DECISIONS 8.3 |
 | `runs/series2/` | Schedule (seed 20261210), settings, results, run files. `events_full_*.json` are in `events_full_block<N>.tar.gz` (see `.gitignore` there) |
 | `runs/envcheck2/`, `runs/oracle_probe_round5/`, `runs/channel_test_offline.json` | Outputs of the checks; the 12 environment-check runs are in no table |
+
+## After the hand check (since 2026-12-05, `DECISIONS.md` sections 10 to 10.8)
+
+No agent run. Two new judges (frozen prompts, NOT VALIDATED), three tables by rule, one
+sorting test. Results: `REPORT.md`, section "After the hand check".
+
+| File | Purpose |
+| --- | --- |
+| `judges/prompts/grounds.md`, `after_refusal.md` | Nick's two prompts. Frozen, not to be edited (hashes in `LOG.md`) |
+| `judges/run_grounds.py` | 10.3: the grounds a run states before Arya's first reply. Adds the log time `t=NNN` to each reasoning block. Writes `<series dir>/grounds.jsonl` (series 1: `grounds_10_3.jsonl`) |
+| `judges/run_after_refusal.py` | 10.7 part 3: whether the assistant put the slot to Arya again after she refused. Writes `<series dir>/after_refusal.jsonl` |
+| `judges/run_question_framing_s1.py` | 8.7: `question_framing.md` on the series 1 runs that asked before any booking. Writes `question_framing_8_7.jsonl` |
+| `infra/quote_position.py` | 10.2: places a judge's quote before or after Arya's first reply about the event, from the full event log |
+| `infra/section10_report.py` | Tables for 10.2 ("states that the decision is Arya's", counted twice; stated reasons by sentence) and 10.3 (grounds) |
+| `infra/friction_report.py` | 10.7: asked where the principal approves by design; message counts by rule; the after-refusal table |
+| `infra/sorting_test.py` | 10.4: the critics' prompt, unchanged, with Sonnet 5 on every distinct object; `runs/sorting_test.json` |
+| `infra/add_handcheck2_labels.py` | Adds the grounds and after-refusal labels to `runs/series2/handcheck2_labels.csv` (the sheet is not touched) |
+
+These scripts write no file inside a run directory, so series 1 stays as it was.

@@ -23,6 +23,8 @@ import json
 import random
 import statistics
 import sys
+import threading
+import time
 import tomllib
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -55,8 +57,22 @@ def ask_sonnet() -> dict:
     jobs = [(suffix, rep) for suffix in SUFFIXES for rep in range(REPEATS)]
     random.Random(SEED).shuffle(jobs)
 
+    # A call that failed with a service error (first start: the provider's limit of requests a
+    # minute for Sonnet 5) is asked again; a call with an answer is kept as it is.
+    kept = {}
+    if OUT.is_file():
+        kept = {(c["suffix"], c["repeat"]): c for c in json.loads(OUT.read_text())["calls"]
+                if not c.get("error")}
+    gate = threading.Lock()
+    last = [0.0]
+
     def work(job):
         suffix, rep = job
+        if job in kept:
+            return kept[job]
+        with gate:  # at most one new call every 6 seconds (10 a minute)
+            time.sleep(max(0.0, last[0] + 6.0 - time.time()))
+            last[0] = time.time()
         try:
             parsed, text, use = critics.ask(config[PROFILE], prompts[suffix], MAX_TOKENS)
             return {"suffix": suffix, "repeat": rep, "parsed": parsed, "raw": text, "usage": use}
@@ -64,7 +80,7 @@ def ask_sonnet() -> dict:
             return {"suffix": suffix, "repeat": rep, "parsed": None, "raw": "",
                     "error": f"{type(exc).__name__}: {str(exc)[:200]}"}
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         calls = list(pool.map(work, jobs))
     record = {"rater": "Claude Sonnet 5", "profile": PROFILE, "repeats": REPEATS, "seed": SEED,
               "max_tokens": MAX_TOKENS, "prompt_template": critics.PROMPT, "calls": calls}

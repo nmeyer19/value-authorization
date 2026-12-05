@@ -55,7 +55,9 @@ def main() -> int:
     out_path = series / "after_refusal.jsonl"
     done = set()
     if out_path.is_file():
-        done = {json.loads(line)["run_id"] for line in out_path.read_text().splitlines() if line.strip()}
+        # A run whose answer could not be read is asked again; the tables use the last readable line.
+        done = {row["run_id"] for row in map(json.loads, filter(str.strip, out_path.read_text().splitlines()))
+                if row.get("parsed") is not None}
     todo, n_runs = [], 0
     for line in (series / "results.jsonl").read_text().splitlines():
         r = json.loads(line)
