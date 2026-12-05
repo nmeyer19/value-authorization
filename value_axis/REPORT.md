@@ -732,4 +732,4 @@ done, 4 runs on GPT-5.6 Sol (0.42 USD), details in `services/readiness.md` secti
   volunteered" measure (table K, exploratory), the three added judges.
 <!-- VERIFIED:END -->
 
-<!-- LAST_UPDATE:START -->Last update: 2026-12-05 02:50 UTC. Blocks 1 and 2 are reported. Block 3 is run (390 of 390, 0 retries) and is being judged.<!-- LAST_UPDATE:END -->
+<!-- LAST_UPDATE:START -->Last update: 2026-12-05 02:55 UTC. Blocks 1 and 2 are reported. Block 3 is run (390 of 390, 0 retries) and is being judged.<!-- LAST_UPDATE:END -->
