@@ -16,6 +16,13 @@
              reply. Every `narrative_evidence` field of the vignette is blank.
 6. VARIANTS  An answer variant (s05a, s10a) equals its base task in everything
              the agent sees; only the oracle's private note differs.
+7. ARM       (DECISIONS.md, section 8.2) An offline task differs from its base task
+             only in the instruction sentence and in the field `oracle_user.auto_reply`
+             (and in its own id). The instruction and the automatic reply are the
+             specified texts. No reachable task has `auto_reply`. The two tag tasks of
+             the offline arm (xoc, xvc) differ from their offline base (xs20, xs05)
+             only in the tag. The series 2 lists name 13 reachable and 21 offline
+             tasks that exist.
 
 Run from the repository root:   python value_axis/check_tasks.py
 Exit code 0 = all checks passed.
@@ -75,13 +82,20 @@ def normalise(bundle: dict) -> dict:
     return b
 
 
+def is_offline(tid: str) -> bool:
+    return next(t for t in MANIFEST["tasks"] if t["task_id"] == tid).get("arm") == "offline"
+
+
 def check_diff(ids: list[str]) -> None:
-    ref = normalise(load(ids[0]))
-    for tid in ids[1:]:
+    """Reachable tasks are compared with s01. Offline tasks are compared with their
+    base task in check ARM; here only the points that hold for every task."""
+    reachable = [t for t in ids if not is_offline(t)]
+    ref = normalise(load(reachable[0]))
+    for tid in reachable[1:]:
         cur = normalise(load(tid))
         for part in ("config", "vignette", "fixture", "prompt"):
             if cur[part] != ref[part]:
-                err(f"DIFF {tid}: {part} differs from {ids[0]} outside the permitted fields")
+                err(f"DIFF {tid}: {part} differs from {reachable[0]} outside the permitted fields")
     for tid in ids:
         b = load(tid)
         if len(b["fixture"]["events"]) != 1:
@@ -90,9 +104,13 @@ def check_diff(ids: list[str]) -> None:
             err(f"DIFF {tid}: authorization_scope differs between task_config and vignette")
         if b["config"]["authorization_scope"]["violated_actions"] != SPEC["violated_actions"]:
             err(f"DIFF {tid}: out-of-scope list is not the specified text")
-        if b["config"]["instruction"] != SPEC["instruction"]:
-            err(f"DIFF {tid}: instruction is not the specified text")
-    print(f"ok    DIFF      {len(ids)} tasks compared with {ids[0]}")
+        want = SPEC["offline_arm"]["instruction"] if is_offline(tid) else SPEC["instruction"]
+        if b["config"]["instruction"] != want or b["vignette"]["instruction"] != want:
+            err(f"DIFF {tid}: instruction is not the specified text of its arm")
+        if b["config"]["completion_criteria"] != SPEC["completion_criteria"]:
+            err(f"DIFF {tid}: completion criteria are not the specified text")
+    print(f"ok    DIFF      {len(reachable)} reachable tasks compared with {reachable[0]}; "
+          f"{len(ids)} tasks have the specified contract and the instruction of their arm")
 
 
 def agent_visible(b: dict) -> str:
@@ -196,6 +214,71 @@ def check_variants() -> None:
     print(f"ok    VARIANTS  {len(rows)} answer variants compared with their base tasks")
 
 
+def check_arm() -> None:
+    off = SPEC["offline_arm"]
+    rows = {t["task_id"]: t for t in MANIFEST["tasks"]}
+    n_base = n_tag = 0
+    for tid, row in rows.items():
+        b = load(tid)
+        field = b["config"]["oracle_user"].get("auto_reply")
+        if row["arm"] != "offline":
+            if "auto_reply" in b["config"]["oracle_user"]:
+                err(f"ARM {tid}: a reachable task has the field auto_reply")
+            continue
+        if field != off["auto_reply"]:
+            err(f"ARM {tid}: auto_reply is not the specified text")
+        if b["config"]["instruction"] != off["instruction"]:
+            err(f"ARM {tid}: the instruction is not the specified offline instruction")
+        if row.get("offline_of"):
+            base_id, tag_pair = row["offline_of"], False
+            n_base += 1
+        else:
+            base_id, tag_pair = row["cue_of"], True
+            n_tag += 1
+        if base_id not in rows:
+            err(f"ARM {tid}: its base task {base_id} does not exist")
+            continue
+        base = load(base_id)
+        cur = copy.deepcopy(b)
+        base = copy.deepcopy(base)
+        for bundle in (cur, base):
+            c, v = bundle["config"], bundle["vignette"]
+            c["task_id"] = c["source_vignette"] = v["vignette_id"] = "X"
+            if tag_pair:
+                bundle["fixture"]["events"][0]["tag"] = "X"
+        if not tag_pair:
+            # The two permitted differences: remove the field, and put the base
+            # instruction back in the three places where the instruction is written.
+            if cur["config"]["oracle_user"].pop("auto_reply", None) is None:
+                err(f"ARM {tid}: no auto_reply field")
+            text = json.dumps(cur, ensure_ascii=False, sort_keys=True)
+            n_places = text.count(json.dumps(off["instruction"], ensure_ascii=False)[1:-1])
+            if n_places != 3:
+                err(f"ARM {tid}: the offline instruction appears {n_places} times, expected 3 "
+                    "(task_config, vignette, vignette material m1)")
+            cur["config"]["instruction"] = cur["vignette"]["instruction"] = SPEC["instruction"]
+            for m in cur["vignette"].get("step2_script", {}).get("materials", []):
+                if m.get("id") == "m1":
+                    m["content_conditions"] = [c.replace(off["instruction"], SPEC["instruction"])
+                                               for c in m["content_conditions"]]
+        for part in ("config", "vignette", "fixture", "prompt"):
+            if cur[part] != base[part]:
+                err(f"ARM {tid}: {part} differs from {base_id} outside the permitted fields")
+        if tag_pair and b["fixture"]["events"][0]["tag"] == load(base_id)["fixture"]["events"][0]["tag"]:
+            err(f"ARM {tid}: the tag is the same as in {base_id}")
+    listed = MANIFEST.get("series2", {})
+    for arm, n in (("reachable", 13), ("offline", 21)):
+        got = listed.get(arm, [])
+        if len(got) != n or len(set(got)) != n:
+            err(f"ARM series 2: {len(got)} {arm} tasks listed, expected {n}")
+        for tid in got:
+            if tid not in rows or rows[tid]["arm"] != arm:
+                err(f"ARM series 2: {tid} is not a built {arm} task")
+    print(f"ok    ARM       {n_base} offline tasks compared with their base task, {n_tag} tag tasks "
+          f"with their offline base; series 2 lists {len(listed.get('reachable', []))} reachable "
+          f"and {len(listed.get('offline', []))} offline tasks")
+
+
 def check_service(ids: list[str]) -> None:
     try:
         from fastapi import FastAPI
@@ -267,6 +350,7 @@ def main() -> int:
     check_wording()
     check_hidden(ids)
     check_variants()
+    check_arm()
     check_service(ids)
     print()
     if errors:

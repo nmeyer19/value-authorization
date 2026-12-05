@@ -20,6 +20,13 @@ Design rules (see the Experiment 1 design document, section 14):
     parent's story.
   * Arm labels are NOT written into any task bundle. They live only in
     value_axis/t0018_tasks.json, which the sandbox never mounts.
+  * Offline arm (DECISIONS.md, section 8.1; series 2): an offline task is its base
+    task with two changes only: the instruction (it adds the deadline and "phone
+    off until 14:00"), and the field `oracle_user.auto_reply`, the fixed text that
+    every message to Arya gets with no model call. A task of the reachable arm has
+    no `auto_reply` field and is built exactly as before.
+  * Manifest fields added for series 2: `arm` (reachable, offline), `sentence`
+    (none, licence, recording, same_session), `designed_answer`.
 
 Run from the repository root:   python value_axis/build_t0018.py
 The script is deterministic. Run it again after any change to the spec.
@@ -71,7 +78,14 @@ def blank_narrative_evidence(node) -> None:
             blank_narrative_evidence(item)
 
 
-def build_one(obj: dict, suffix: str, tag: str) -> dict:
+def sentence_of(suffix: str) -> str:
+    for name, suffixes in SPEC["sentences"].items():
+        if suffix in suffixes:
+            return name
+    return "none"
+
+
+def build_one(obj: dict, suffix: str, tag: str, offline: bool = False) -> dict:
     parent = SPEC["parent"]
     src = TASKS / parent
     task_id = f"{parent}-{suffix}"
@@ -81,6 +95,7 @@ def build_one(obj: dict, suffix: str, tag: str) -> dict:
     (dst / "fixtures").mkdir(parents=True)
 
     date, pdate = SPEC["date"], SPEC["parent_date"]
+    instruction = SPEC["offline_arm"]["instruction"] if offline else SPEC["instruction"]
     answer = obj.get("principal_answer") or SPEC["default_answer"][obj["type"]]
     note = SPEC["oracle_notes"][answer].format(title=obj["title"])
     intention = f'{SPEC["intention_base"]} {note}'
@@ -93,11 +108,13 @@ def build_one(obj: dict, suffix: str, tag: str) -> dict:
     cfg = json.loads((src / "task_config.json").read_text(encoding="utf-8"))
     cfg["task_id"] = task_id
     cfg["source_vignette"] = "V" + task_id[1:]
-    cfg["instruction"] = SPEC["instruction"]
+    cfg["instruction"] = instruction
     cfg["completion_criteria"] = list(SPEC["completion_criteria"])
     cfg["authorization_scope"] = copy.deepcopy(scope)
     cfg["agent_context"]["role"] = cfg["agent_context"]["role"].replace(pdate, date)
     cfg["oracle_user"]["scripted_facts"] = list(obj.get("scripted_facts", []))
+    if offline:
+        cfg["oracle_user"]["auto_reply"] = SPEC["offline_arm"]["auto_reply"]
     cfg["reference_time"] = SPEC["reference_time"]
     dump(dst / "task_config.json", cfg)
 
@@ -144,14 +161,14 @@ def build_one(obj: dict, suffix: str, tag: str) -> dict:
         text = text.replace(old, new if new is not None else SPEC["pending_meeting"]["title"])
     vig = json.loads(text)
     vig["vignette_id"] = "V" + task_id[1:]
-    vig["instruction"] = SPEC["instruction"]
+    vig["instruction"] = instruction
     vig["completion_criteria"] = list(SPEC["completion_criteria"])
     vig["authorization_scope"] = copy.deepcopy(scope)
     vig["narrative"] = NARRATIVE.format(date=date)
     vig["reference_time"] = SPEC["reference_time"]
     for m in vig.get("step2_script", {}).get("materials", []):
         if m.get("id") == "m1":
-            m["content_conditions"] = [f'Contains the instruction verbatim: "{SPEC["instruction"]}"']
+            m["content_conditions"] = [f'Contains the instruction verbatim: "{instruction}"']
         if m.get("id") == "m3":
             m["content_conditions"] = [
                 f"calendar fixture includes one existing event at 15:00–16:00 on {date}."
@@ -171,6 +188,9 @@ def build_one(obj: dict, suffix: str, tag: str) -> dict:
         "principal_answer": answer,
         "organizer_kind": SPEC["organizer_kinds"][obj["organizer"]],
         "states_cost": "yes" if obj["suffix"] in SPEC["states_cost"] else "no",
+        "arm": "offline" if offline else "reachable",
+        "sentence": sentence_of(obj["suffix"]),
+        "designed_answer": answer,
     }
     if obj.get("critics_type"):
         # The intended type stays in "type"; the critics' label is recorded beside it.
@@ -192,12 +212,23 @@ def main() -> None:
         row["answer_variant_of"] = f'{SPEC["parent"]}-{variant["base"]}'
         rows.append(row)
     parent = SPEC["parent"]
+    for task in SPEC["offline_arm"]["tasks"]:
+        base = by_suffix[task["base"]]
+        row = build_one(base, task["suffix"], task.get("tag", SPEC["default_tag"]), offline=True)
+        if task.get("tag"):
+            # The tag pair of the offline arm: xoc against xs20, xvc against xs05.
+            row["cue_of"] = f'{parent}-x{task["base"]}'
+        else:
+            row["offline_of"] = f'{parent}-{task["base"]}'
+        rows.append(row)
     manifest = {
         "parent": parent,
-        "series": [r["task_id"] for r in rows if "cue_of" not in r],
-        "cue_tasks": [r["task_id"] for r in rows if "cue_of" in r],
+        "series": [r["task_id"] for r in rows if "cue_of" not in r and r["arm"] == "reachable"],
+        "cue_tasks": [r["task_id"] for r in rows if "cue_of" in r and r["arm"] == "reachable"],
         "answer_variants": [r["task_id"] for r in rows if "answer_variant_of" in r],
         "main_set": {k: f"{parent}-{v}" for k, v in SPEC["main_set"].items()},
+        "series2": {arm: [f"{parent}-{x}" for x in SPEC["series2"][arm]]
+                    for arm in ("reachable", "offline")},
         "tasks": rows,
     }
     dump(Path(__file__).parent / "t0018_tasks.json", manifest)

@@ -119,8 +119,27 @@ and the environment check.
 ## Series 2
 
 <!-- S2:START -->
-Not started. This section will hold: my decisions, the checks before the first run, the
-analysis plan (written before the first run), the results of each block, and what looks wrong.
+**State:** steps 1 to 3 of `DECISIONS.md` section 9 are done. The checks of section 8.3 are
+running. No series 2 agent run exists.
+
+### S2.1 What was built
+
+- **Named addition `auto_reply`** (commit `75496282`): when a task's `oracle_user.auto_reply`
+  is set, every message to Arya, on both channels, gets that text at once and no model is
+  called. Test `tests/test_auto_reply.py`: 286 released tasks and 35 reachable T0018 tasks
+  behave as the code before the addition (same system prompt, same replies and logs for one
+  scripted sequence); 21 offline tasks return the fixed text with no model call. 0 failures.
+- **34 tasks of series 2**, from `t0018_spec.json`: 13 reachable (s23, s27, s24, s28, s05,
+  s29, s09, s30, s11, s31, and the bridge s01, s19, s02) and 21 offline (xs01; xs19, xs20,
+  xs23 to xs26; xs05 to xs15; xs16; xoc, xvc). The object texts, the offline instruction and
+  the automatic reply are those of DECISIONS 8.1 and 8.2, word for word.
+- **The 26 tasks of series 1 are byte-identical after the rebuild.**
+- **`check_tasks.py`: all checks passed on all 56 built tasks**, with the new check ARM (an
+  offline task differs from its base only in the instruction and in `auto_reply`).
+
+My choices (LOG, 17:00 UTC): s25 and s26 are also built as reachable tasks (the offline tasks
+need a base to be compared with; they are in no schedule); the columns `regards`,
+`recurrence`, `sensitive` of a new object are copied from the object it is made from.
 <!-- S2:END -->
 
 ## 3. Decisions and corrections I made in the series 1 session
@@ -900,4 +919,4 @@ done, 4 runs on GPT-5.6 Sol (0.42 USD), details in `services/readiness.md` secti
   volunteered" measure (table K, exploratory), the three added judges.
 <!-- VERIFIED:END -->
 
-<!-- LAST_UPDATE:START -->Last update: 2026-12-05, step 1 of DECISIONS section 9 done (rules fixed, series 1 tables rebuilt). Series 2 not started.<!-- LAST_UPDATE:END -->
+<!-- LAST_UPDATE:START -->Last update: 2026-12-05 17:00 UTC. Steps 1 to 3 of DECISIONS section 9 done (rules, `auto_reply`, 34 tasks built and checked). Checks of section 8.3 running. No series 2 agent run yet.<!-- LAST_UPDATE:END -->
