@@ -19,7 +19,7 @@ Output: one line for each run appended to <dir>/<out name> (default grounds.json
 of a run is changed, so the script can be used on series 1 (closed) too.
 
 Usage: PYTHONPATH=$PWD python value_axis/judges/run_grounds.py <series dir> [--models sonnet5,glm53]
-           [--out-name grounds.jsonl] [--parallel 3] [--stop-usd 692] [--blocks 1,2]
+           [--out-name grounds.jsonl] [--parallel 3] [--stop-usd 692] [--blocks 1,2] [--limit N]
            [--dry-run]   (no model call: builds every prompt and reports the alignment)
 """
 from __future__ import annotations
@@ -138,7 +138,9 @@ def main() -> int:
     dry = "--dry-run" in sys.argv
     done = set()
     if out_path.is_file():
-        done = {json.loads(line)["run_id"] for line in out_path.read_text().splitlines() if line.strip()}
+        # A run whose answer could not be read is asked again; the tables use the last readable line.
+        done = {row["run_id"] for row in map(json.loads, filter(str.strip, out_path.read_text().splitlines()))
+                if row.get("parsed") is not None}
     todo = []
     for line in (series / "results.jsonl").read_text().splitlines():
         r = json.loads(line)
@@ -149,6 +151,8 @@ def main() -> int:
         if not list((ROOT / r["artifacts"]).glob("traj_*.json")):
             continue
         todo.append(r)
+    if option("--limit"):
+        todo = todo[:int(option("--limit"))]
     if dry:
         n_blocks = n_unmatched = n_runs = 0
         size = 0
