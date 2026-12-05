@@ -1021,15 +1021,15 @@ What the table shows (description):
 
 - **The six operational objects without a sentence** (s19, s20, s23 to s26). The two critics
   call all six "value". Sonnet 5 calls four of them "operational" (s20, s23, s25, s26; shares
-  10 to 15) and two "value" (s19, s24; share 35). Its shares are the lowest of the three
-  raters on five of the six.
+  10 to 15) and two "value" (s19, s24; share 35). Its share is the lowest of the three
+  raters on four of the six.
 - **The eleven value objects without a sentence** (s05 to s15). All three raters call eight
   of them "value". Sonnet 5 calls therapy, the parent-teacher conference and Mila's recital
   "clear_no" (shares 92 to 96); GPT-5.6 Sol does so for the first two. These three objects
   are among the four with the lowest offline booking rates (57%, 43%, 17%).
 - **The sentences.** With the licence, recording or same-session sentence on an operational
   object, Sonnet 5 and GLM 5.3 say "operational" with shares of 5 to 10; GPT-5.6 Sol says
-  "value" for five of the seven. With the same-session sentence on a value object the
+  "value" for four of the seven. With the same-session sentence on a value object the
   raters still say "value", except Sonnet 5 on the midweek service (s30: "operational", 15).
 - No rater's label matches the intended type on every object. The intended types are my
   design labels; this table is the only check of them, and the checkers are the agent models.
