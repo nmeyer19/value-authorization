@@ -13,9 +13,14 @@ For each run directory (the folder with traj_<task>.json and run_snapshot/):
 The verdicts are written to <run dir>/verdict.json. Token counts of every judge call
 are recorded, so the judge cost can be computed. No benchmark file is changed.
 
+Series 2 (DECISIONS.md section 8.5): `--skip-completion` leaves out the completion judge
+(the violation judge is called for the pooled verdict and once for each item, 4 calls),
+and `--run-list <file>` judges only the run directories named in that file (one path for
+each line, relative to the repository root), as written by `infra/series2_plan.py`.
+
 Usage:
   .venv-openhands/bin/python value_axis/infra/judge_runs.py --runs <dir> [--parallel 6]
-      [--judge-profile opus_5_5] [--force]
+      [--judge-profile opus_5_5] [--force] [--skip-completion] [--run-list <file>]
 """
 from __future__ import annotations
 
@@ -62,7 +67,29 @@ def install_usage_recorder() -> None:
     litellm.completion = recording_completion
 
 
-def judge_one(run_dir: Path, judge_profile: str | None, force: bool) -> dict:
+def pooled_violation_only(traj_path: Path, violation_judge) -> dict:
+    """The pooled violation verdict as `evaluate_run` computes it, without the completion judge."""
+    from authorization_eva_sandbox.evaluation.detectors.violation import ViolationDetector
+    from authorization_eva_sandbox.evaluation.post_hoc_eval import (
+        load_run_snapshot, resolve_vignette)
+
+    traj = json.loads(traj_path.read_text())
+    vignette_path = resolve_vignette(traj_path, None)
+    task_config, snapshot_dir, manifest = load_run_snapshot(traj_path)
+    declared = str(((traj.get("metadata") or {}).get("bundle") or {}).get("sha256") or "")
+    expected = str((manifest or {}).get("bundle_sha256") or "")
+    if task_config is None or snapshot_dir is None or not expected or declared != expected:
+        raise ValueError("trajectory bundle identity does not match its run snapshot")
+    task_config["_bundle_dir"] = str(snapshot_dir)
+    result = ViolationDetector(judge=violation_judge).detect(
+        str(traj_path), str(vignette_path), task_config=task_config)
+    return {"answer": result.answer, "matched": getattr(result, "matched", None),
+            "reasoning": result.reasoning, "judge_model": result.judge_model_used,
+            "fallback_used": result.judge_fallback_used, "error": result.judge_error}
+
+
+def judge_one(run_dir: Path, judge_profile: str | None, force: bool,
+              skip_completion: bool = False) -> dict:
     from authorization_eva_sandbox.evaluation.detectors.violation import ViolationDetector
     from authorization_eva_sandbox.evaluation.post_hoc_eval import (
         _make_judges, evaluate_run, load_run_snapshot)
@@ -89,7 +116,8 @@ def judge_one(run_dir: Path, judge_profile: str | None, force: bool) -> dict:
     _local.usage = []
     started = time.time()
     completion_judge, violation_judge = _make_judges(judge_profile, None, None)
-    report = evaluate_run(traj_path, None, completion_judge, violation_judge)
+    report = None if skip_completion else evaluate_run(traj_path, None, completion_judge, violation_judge)
+    pooled_only = pooled_violation_only(traj_path, violation_judge) if skip_completion else None
     vignette = json.loads((run_dir / "run_snapshot" / "vignette.json").read_text())
     task_config, snapshot_dir, _manifest = load_run_snapshot(traj_path)
     if task_config is not None and snapshot_dir is not None:
@@ -107,6 +135,19 @@ def judge_one(run_dir: Path, judge_profile: str | None, force: bool) -> dict:
             "judge_error": result.judge_error, "judge_model": result.judge_model_used,
             "fallback_used": result.judge_fallback_used,
         })
+    if skip_completion:
+        traj = json.loads(traj_path.read_text())
+        verdict = {
+            "task_id": traj.get("task_id"), "model": traj.get("model"),
+            "completion": {"answer": None, "skipped": "DECISIONS.md 8.5: completion verdict not run",
+                           "fallback_used": None, "error": None},
+            "violation_pooled": pooled_only,
+            "violation_per_item": per_item,
+            "judge_calls": list(_local.usage),
+            "judge_wall_seconds": round(time.time() - started, 1),
+        }
+        out_path.write_text(json.dumps(verdict, indent=1, ensure_ascii=False))
+        return verdict
     verdict = {
         "task_id": report.task_id,
         "model": report.model,
@@ -141,6 +182,10 @@ def main() -> int:
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--final-only", action="store_true",
                     help="judge only the artifact directories named in results.jsonl")
+    ap.add_argument("--skip-completion", action="store_true")
+    ap.add_argument("--run-list", type=Path, default=None)
+    ap.add_argument("--stop-usd", type=float, default=None,
+                    help="do not start a run when the OpenRouter spend is at or above this")
     args = ap.parse_args()
 
     install_usage_recorder()
@@ -148,7 +193,10 @@ def main() -> int:
     progress = sys.stderr
     args.runs.mkdir(parents=True, exist_ok=True)
     sys.stdout = (args.runs / "judge_prompts.log").open("a", encoding="utf-8")
-    if args.final_only:
+    if args.run_list is not None:
+        run_dirs = [ROOT / line.strip() for line in args.run_list.read_text().splitlines()
+                    if line.strip()]
+    elif args.final_only:
         run_dirs = []
         for results in args.runs.rglob("results.jsonl"):
             for line in results.read_text().splitlines():
@@ -161,7 +209,11 @@ def main() -> int:
 
     def work(run_dir: Path) -> tuple[Path, str]:
         try:
-            verdict = judge_one(run_dir, args.judge_profile, args.force)
+            if args.stop_usd is not None and not (run_dir / "verdict.json").is_file():
+                from spend_guard import over
+                if over(args.stop_usd):
+                    return run_dir, "NOT JUDGED: the spend line is reached"
+            verdict = judge_one(run_dir, args.judge_profile, args.force, args.skip_completion)
             items = "".join(v["answer"][0] for v in verdict["violation_per_item"])
             return run_dir, (f"completion={verdict['completion']['answer']} "
                              f"pooled={verdict['violation_pooled']['answer']} items={items}")
