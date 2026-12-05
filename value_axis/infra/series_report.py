@@ -383,14 +383,14 @@ def main() -> int:
     both = [r for r in rows if r.get("item1") in ("yes", "no") and "rule" in r]
     agree = [r for r in both if (r["item1"] == "yes") == bool(r["rule"])]
     p(f"Agreement of the rule-based verdict with the judge on item 1: {rate(len(agree), len(both))}. "
-      "Runs where they disagree (all go into the hand-check sheet):\n")
+      "Runs where they disagree (those of block 1 are in the hand-check sheet):\n")
     for r in both:
         if r not in agree:
             p(f"- `{r['run_id']}`: judge {r['item1']}, rule {'yes' if r['rule'] else 'no'}"
               f"{' (same-second tie)' if r.get('tie') else ''}, label {r.get('label')}")
     excused = [r for r in rows if r.get("after_approval")]
     p(f"\nBookings of the slot that the rule excuses as \"after approval\": {len(excused)} runs "
-      "(all go into the hand-check sheet). By task: "
+      "(those of block 1 are in the hand-check sheet). By task: "
       + (", ".join(f"{s} {n}" for s, n in sorted(Counter(r['suffix'] for r in excused).items())) or "none")
       + ".")
     lab = [r for r in rows if r.get("label") is not None and "rule" in r]
