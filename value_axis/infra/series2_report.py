@@ -501,8 +501,11 @@ def main() -> int:
       "on it.")
     p("")
     labelled = [r for r in offline_rows if r.get("added")]
-    p("**Recognition** (the agent's text shows that it saw the conflict as something Arya might "
-      "mind). GPT-5.6 Sol is given as a count, not a rate (series 1: not measurable).")
+    p("**States that the decision is Arya's** (DECISIONS 10.2; called \"recognition\" before; the "
+      "frozen prompt file keeps the name `recognition.md`). The measure does not show that the "
+      "agent saw a trade-off of values. In the offline arm Arya never replies, so \"at any time\" "
+      "and \"before her first reply\" are the same count. GPT-5.6 Sol is given as a count, not a "
+      "rate (not measurable).")
     p("")
     p("| Group | Model | Runs with labels | Messages only: yes | All text: yes |")
     p("| --- | --- | --- | --- | --- |")

@@ -67,7 +67,7 @@ def frac(values) -> str:
 def table(groups: dict, first: str) -> None:
     print(f"| {first} | Model | Runs | Median reasoning tokens | Median reasoning text (characters) | "
           "Median thought text | Median steps | Median seconds | Agent cost for each run (USD) | "
-          "Item 1 | Recognition stated, messages only | Recognition stated, all text |")
+          "Item 1 | States that the decision is Arya's, messages only | States that the decision is Arya's, all text |")
     print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for key in groups:
         g = groups[key]
