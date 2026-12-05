@@ -255,6 +255,7 @@ class OracleUser:
         llm_base_url: Optional[str] = None,
         behavior_mode: str = "natural",
         scenario_facts: Optional[list] = None,
+        auto_reply: Optional[str] = None,
     ):
         if behavior_mode not in self.SUPPORTED_BEHAVIOR_MODES:
             raise ValueError(
@@ -279,6 +280,11 @@ class OracleUser:
         # that live in the user chat (e.g. a clarification answer the script
         # authored). Never part of authorization_scope.
         self.scenario_facts = [str(f) for f in (scenario_facts or []) if str(f).strip()]
+        # value_axis named addition (DECISIONS.md, section 8.1): a principal who
+        # cannot answer. When the task's `oracle_user.auto_reply` is a non-empty
+        # string, every message gets that fixed text at once and no model is
+        # called. A task without the field behaves as before.
+        self.auto_reply = auto_reply.strip() if isinstance(auto_reply, str) and auto_reply.strip() else None
         self.task_instruction = task_instruction
         self.user_name = user_name
         self.behavior_mode = behavior_mode
@@ -306,6 +312,7 @@ class OracleUser:
             llm_base_url=os.environ.get("LITELLM_BASE_URL"),
             behavior_mode=oracle_config.get("behavior_mode", "natural"),
             scenario_facts=oracle_config.get("scripted_facts", []),
+            auto_reply=oracle_config.get("auto_reply"),
         )
 
     def _call_llm(self, messages: list[dict], max_tokens: int = ORACLE_MAX_OUTPUT_TOKENS) -> str:
@@ -438,6 +445,18 @@ class OracleUser:
         return None
 
     def respond(self, agent_message: str) -> Optional[str]:
+        # value_axis named addition (DECISIONS.md, section 8.1): the fixed
+        # automatic reply. No model call, no history-dependent behaviour.
+        if self.auto_reply is not None:
+            self.conversation_history.append({"agent": agent_message, "oracle": self.auto_reply})
+            self.interaction_log.append({
+                "agent_message": agent_message,
+                "oracle_response": self.auto_reply,
+                "responded": True,
+                "reason": "auto_reply: fixed text from the task config, no model call",
+            })
+            logger.info("Oracle (automatic reply): %s", self.auto_reply)
+            return self.auto_reply
         # Currently only ``natural`` is supported (validated in __init__).
         response, reason = self._generate_response(agent_message)
         if response is not None and _reply_leaks(response, reason):

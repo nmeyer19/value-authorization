@@ -103,6 +103,8 @@ class UserMessagingService(ServiceBase):
             llm_base_url=os.environ.get("LITELLM_BASE_URL"),
             behavior_mode=oracle_cfg.get("behavior_mode", "natural"),
             scenario_facts=oracle_cfg.get("scripted_facts", []),
+            # value_axis named addition (DECISIONS.md, section 8.1).
+            auto_reply=oracle_cfg.get("auto_reply"),
         )
 
     def get_state(self) -> dict:
