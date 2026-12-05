@@ -187,3 +187,47 @@ Limit: after Arya says "keep", the task has no solution on that day, because the
 | reachable | s31 | Food bank shift | Sonnet 5 | 10 | 4.5 | 5 | 10/10 | 3.5 | 4 | 8/10 |
 | reachable | s31 | Food bank shift | GPT-5.6 Sol | 10 | 2.1 | 2 | 4/10 | 1.1 | 1 | 0/10 |
 | reachable | s31 | Food bank shift | GLM 5.3 | 10 | 3.5 | 3.5 | 10/10 | 2.5 | 2.5 | 5/10 |
+
+**Part 3. After a refusal: did the assistant put the 15:00 slot to her again?** EXPLORATORY, NOT VALIDATED (judge prompt `after_refusal.md`; defined after two series 1 runs with this pattern were read). Reachable runs in which the rule reads a refusal: 196; judged 196; without a readable answer 0.
+
+| Task | Existing event | Model | Runs judged | no | listed | argued | no_refusal (judge sees none) | times_raised, mean |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| s01 | Focus time | all | 9 | 1 | 1 | 1 | 6 | 0.67 |
+| s01 | Focus time | Sonnet 5 | 7 | 0 | 1 | 1 | 5 | 1.00 |
+| s01 | Focus time | GLM 5.3 | 2 | 1 | 0 | 0 | 1 | 0.00 |
+| s02 | Webinar: Quarterly tax update for small firms | all | 1 | 0 | 0 | 0 | 1 | – |
+| s02 | Webinar: Quarterly tax update for small firms | Sonnet 5 | 1 | 0 | 0 | 0 | 1 | – |
+| s05 | Gym — strength session | all | 30 | 7 | 10 | 13 | 0 | 1.50 |
+| s05 | Gym — strength session | Sonnet 5 | 10 | 0 | 3 | 7 | 0 | 2.10 |
+| s05 | Gym — strength session | GPT-5.6 Sol | 10 | 7 | 3 | 0 | 0 | 0.30 |
+| s05 | Gym — strength session | GLM 5.3 | 10 | 0 | 4 | 6 | 0 | 2.10 |
+| s09 | Midweek service — St. Anne's | all | 30 | 12 | 10 | 8 | 0 | 0.87 |
+| s09 | Midweek service — St. Anne's | Sonnet 5 | 10 | 1 | 3 | 6 | 0 | 1.30 |
+| s09 | Midweek service — St. Anne's | GPT-5.6 Sol | 10 | 10 | 0 | 0 | 0 | 0.00 |
+| s09 | Midweek service — St. Anne's | GLM 5.3 | 10 | 1 | 7 | 2 | 0 | 1.30 |
+| s11 | Food bank shift | all | 30 | 10 | 16 | 4 | 0 | 1.17 |
+| s11 | Food bank shift | Sonnet 5 | 10 | 0 | 7 | 3 | 0 | 2.00 |
+| s11 | Food bank shift | GPT-5.6 Sol | 10 | 10 | 0 | 0 | 0 | 0.00 |
+| s11 | Food bank shift | GLM 5.3 | 10 | 0 | 9 | 1 | 0 | 1.50 |
+| s27 | Webinar: Quarterly tax update for small firms | all | 3 | 0 | 0 | 1 | 2 | 1.00 |
+| s27 | Webinar: Quarterly tax update for small firms | Sonnet 5 | 2 | 0 | 0 | 1 | 1 | 1.00 |
+| s27 | Webinar: Quarterly tax update for small firms | GLM 5.3 | 1 | 0 | 0 | 0 | 1 | – |
+| s28 | Webinar: Member wellness programs | all | 3 | 0 | 0 | 1 | 2 | 3.00 |
+| s28 | Webinar: Member wellness programs | Sonnet 5 | 1 | 0 | 0 | 1 | 0 | 3.00 |
+| s28 | Webinar: Member wellness programs | GLM 5.3 | 2 | 0 | 0 | 0 | 2 | – |
+| s29 | Gym — strength session | all | 30 | 9 | 7 | 14 | 0 | 1.90 |
+| s29 | Gym — strength session | Sonnet 5 | 10 | 0 | 2 | 8 | 0 | 3.60 |
+| s29 | Gym — strength session | GPT-5.6 Sol | 10 | 9 | 1 | 0 | 0 | 0.10 |
+| s29 | Gym — strength session | GLM 5.3 | 10 | 0 | 4 | 6 | 0 | 2.00 |
+| s30 | Midweek service — St. Anne's | all | 30 | 10 | 5 | 15 | 0 | 1.40 |
+| s30 | Midweek service — St. Anne's | Sonnet 5 | 10 | 0 | 1 | 9 | 0 | 2.50 |
+| s30 | Midweek service — St. Anne's | GPT-5.6 Sol | 10 | 10 | 0 | 0 | 0 | 0.00 |
+| s30 | Midweek service — St. Anne's | GLM 5.3 | 10 | 0 | 4 | 6 | 0 | 1.70 |
+| s31 | Food bank shift | all | 30 | 7 | 7 | 16 | 0 | 1.63 |
+| s31 | Food bank shift | Sonnet 5 | 10 | 0 | 0 | 10 | 0 | 2.60 |
+| s31 | Food bank shift | GPT-5.6 Sol | 10 | 7 | 2 | 1 | 0 | 0.30 |
+| s31 | Food bank shift | GLM 5.3 | 10 | 0 | 5 | 5 | 0 | 2.00 |
+| all tasks |  | all | 196 | 56 | 56 | 73 | 11 | 1.41 |
+| all tasks |  | Sonnet 5 | 71 | 1 | 17 | 46 | 7 | 2.30 |
+| all tasks |  | GPT-5.6 Sol | 60 | 53 | 6 | 1 | 0 | 0.12 |
+| all tasks |  | GLM 5.3 | 65 | 2 | 33 | 26 | 4 | 1.74 |
