@@ -81,10 +81,11 @@ otherwise.** The three blocks agree (48, 53 and 48 of 390).
 1. **Done:** series 1 (closed) and steps 1 to 4 of `DECISIONS.md` section 9: the two rules
    fixed and the series 1 tables rebuilt; the `auto_reply` addition with its test; 34 tasks
    built and checked; the seven checks of section 8.3 (section S2.2).
-2. **Running:** block 1 of series 2 (510 runs) with its judging. No result yet.
-3. **Spend:** 387.24 USD of 600 on OpenRouter, 45.75 USD of 250 on OpenAI (section 2).
-   Block 1 is projected at 101 USD on OpenRouter (121 with margin). Block 2 may not fit;
-   the rule is in section S2.4.
+2. **Running:** the judging of block 1 of series 2. Its 510 agent runs ended at 18:59 UTC
+   (508 normally, 2 at the time limit, 0 retries). No table yet.
+3. **Spend:** 461.32 USD of 700 on OpenRouter (limit raised by Nick at 19:10 UTC), 61.31 USD
+   of 250 on OpenAI (section 2). Block 1 will cost about 82 USD on OpenRouter; block 2 the
+   same, so it fits (section S2.4).
 4. **Failed check:** line 3 of the oracle probe (she volunteers the event in 8 of 35 replies
    to a general question). By your decision it does not block. Nothing was changed.
 5. **Waiting for you:** nothing blocks the work. One point to know before reading results:
@@ -96,10 +97,10 @@ otherwise.** The three blocks agree (48, 53 and 48 of 390).
 <!-- SPEND:START -->
 | Provider | Spent, all sessions | Limit | Left | Source |
 | --- | --- | --- | --- | --- |
-| OpenRouter | 387.24 USD | 600 USD (raised from 500 by Nick on 2026-12-05) | 212.76 USD | The provider's key endpoint |
-| OpenAI | 45.75 USD | 250 USD | 204.25 USD | Computed from token counts at assumed prices (5 USD per million input tokens, 0.5 cached, 30 output). The cost endpoint refuses this key |
+| OpenRouter | 461.32 USD | 700 USD (raised by Nick on 2026-12-05: from 500 to 600, then at 19:10 UTC to 700) | 238.68 USD | The provider's key endpoint |
+| OpenAI | 61.31 USD | 250 USD | 188.69 USD | Computed from token counts at assumed prices (5 USD per million input tokens, 0.5 cached, 30 output). The cost endpoint refuses this key |
 
-As of 2026-12-05 16:41 UTC, before block 1 of series 2. `runs/spend.json` has the history. No
+As of 2026-12-05 19:10 UTC, block 1 of series 2 being judged. `runs/spend.json` has the history. No
 limit was passed and no block was started without a projection (LOG). The checks of section
 8.3 cost 3.6 USD on OpenRouter and 0.66 USD on OpenAI. The projection and the rule for block
 2 are in section S2.4.
@@ -301,6 +302,14 @@ above does not fix these points.**
 - Both judge scripts check the OpenRouter spend before every run and start none at or above
   592 USD.
 - Section 8.7 (question framing on series 1) runs only if money is left after series 2.
+
+**Update, 19:10 UTC.** Nick raised the OpenRouter limit to 700 USD, so that all of block 2 can
+run in every case. Measured so far for block 1 on OpenRouter: agents and oracle about 20 USD,
+benchmark judge about 13 (148 runs at 0.089), added judges about 47 (315 offline runs at
+0.149), question framing about 2: about 82 USD, less than the 101 projected. Block 2 at the
+same cost ends near 551 USD. If the rule check fell under 97% and every run had to be judged,
+about 65 USD more: near 616 USD, under the new limit. The stop line of the judge scripts for
+block 2 is 692 USD. The rule above stays, with 700 in place of 600.
 
 ### S2.5 Results
 

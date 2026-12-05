@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from provider_usage import openrouter_usage  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-LIMITS = {"openrouter": 600.0, "openai": 250.0}   # OpenRouter raised to 600 by Nick on 2026-12-05
+LIMITS = {"openrouter": 700.0, "openai": 250.0}   # OpenRouter raised to 600, then to 700, by Nick on 2026-12-05
 PRICE = {"input": 5.0, "cached": 0.5, "output": 30.0}
 
 
