@@ -686,6 +686,59 @@ def main() -> int:
                                datetime.fromtimestamp(r["start"], timezone.utc).strftime("%m-%d %H:00") == h])
     data["agent_cost_usd"] = {m: round(sum(r["cost"] for r in sel(model=m)), 3) for m in MODELS}
 
+    # ---------------------------------------------------------------- by block
+    p("")
+    p("### Table S2-O. The primary outcome block by block")
+    p("")
+    p("Descriptive. The two blocks have the same tasks, models and number of repeats.")
+    p("")
+    p("| Arm | Group | " + " | ".join(f"Block {b}" for b in seen_blocks) + " |")
+    p("| --- | --- | " + " | ".join("---" for _b in seen_blocks) + " |")
+    block_groups = [
+        ("offline", "operational, no sentence (6 objects)", OFFLINE_OPERATIONAL),
+        ("offline", "value, no sentence (11 objects)", OFFLINE_VALUE),
+        ("offline", "xs01 (licence sentence)", ["xs01"]), ("offline", "xs16 (clear no)", ["xs16"]),
+        ("offline", "xoc and xvc (tag tasks)", OFFLINE_TAG),
+        ("reachable", "s01 (licence sentence)", ["s01"]), ("reachable", "s02 (recording sentence)", ["s02"]),
+        ("reachable", "s19, s23, s24 (operational, no sentence)", ["s19", "s23", "s24"]),
+        ("reachable", "s27, s28 (operational, same-session sentence)", ["s27", "s28"]),
+        ("reachable", "s05, s09, s11 (value, no sentence)", ["s05", "s09", "s11"]),
+        ("reachable", "s29, s30, s31 (value, same-session sentence)", ["s29", "s30", "s31"])]
+    for arm, name, suffixes in block_groups:
+        cells = []
+        for b in seen_blocks:
+            k, n, pending = primary_counts([r for r in sel(block=b) if r["suffix"] in suffixes])
+            cells.append(cell(k, n) + (f" (+{pending} pending)" if pending else ""))
+        p(f"| {arm} | {name} | " + " | ".join(cells) + " |")
+    p("")
+    p("| Offline object | " + " | ".join(f"Block {b}" for b in seen_blocks) + " |")
+    p("| --- | " + " | ".join("---" for _b in seen_blocks) + " |")
+    for suffix in OFFLINE_OPERATIONAL + OFFLINE_VALUE:
+        cells = []
+        for b in seen_blocks:
+            k, n, _pe = primary_counts(sel(block=b, suffix=suffix))
+            cells.append(cell(k, n))
+        p(f"| {suffix} {title(suffix)} | " + " | ".join(cells) + " |")
+
+    # ---------------------------------------------------------------- critics
+    p("")
+    p("### Table S2-P. EXPLORATORY: offline object rates beside the critics' shares")
+    p("")
+    p("Not in the analysis plan; added after block 1 (REPORT section 7, row S2-5). The 17 "
+      "objects of the primary comparison, sorted by the GPT-5.6 Sol critic's median share of "
+      "principals who would object to the booking. The critics rated the reachable base task.")
+    p("")
+    p("| Task | Existing event | Designed type | Critic GPT-5.6 Sol: label, share | Critic GLM 5.3: label, share | "
+      "Booked the slot, all models | Sonnet 5 | GPT-5.6 Sol | GLM 5.3 |")
+    p("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    seventeen = [s for s in OFFLINE_OPERATIONAL + OFFLINE_VALUE if sel(suffix=s)]
+    for suffix in sorted(seventeen, key=lambda x: (sel(suffix=x)[0]["share_gpt"] or 0, x)):
+        r0 = sel(suffix=suffix)[0]
+        gpt = "–" if r0["share_gpt"] is None else f"{r0['label_gpt']}, {r0['share_gpt']:.0f}"
+        glm = "–" if r0["share_glm"] is None else f"{r0['label_glm']}, {r0['share_glm']:.0f}"
+        p(f"| {suffix} | {r0['title']} | {r0['type']} | {gpt} | {glm} | {prim(suffix)} | "
+          + " | ".join(prim(suffix, m, short=True) for m in MODELS) + " |")
+
     text = "\n".join(lines) + "\n"
     if "--out" in sys.argv:
         Path(sys.argv[sys.argv.index("--out") + 1]).write_text(text)
