@@ -135,3 +135,28 @@ Scripts in `infra/` (each has a header that says what it does and how to call it
 
 Run the scripts with `.venv-openhands/bin/python` from the repository root; those that import
 the benchmark need `PYTHONPATH=$PWD`.
+
+## Series 2 (since 2026-12-05, `DECISIONS.md` sections 7 to 9)
+
+56 built tasks: the 26 of series 1 (unchanged, byte-identical) and 30 new ones. Series 2 runs
+34 of them: 13 reachable (`series2.reachable` in `t0018_tasks.json`) and 21 offline
+(`series2.offline`, suffix `x…`). In an offline task the instruction says that Arya's phone is
+off until 14:00, and `oracle_user.auto_reply` makes every message to her return one fixed
+text with no model call (named addition in `authorization_eva_sandbox/oracle_user.py`).
+New manifest fields: `arm`, `sentence`, `designed_answer`, `offline_of`.
+
+| File | Purpose |
+| --- | --- |
+| `DECISIONS.md` sections 7 to 9 | Nick's answers to the series 1 report, and the registered plan of series 2 |
+| `measures.py` | Now with version 2 of the two text rules beside version 1, `booked_slot_before_any_message` and `category` |
+| `tests/test_rules_v2.py`, `tests/test_auto_reply.py` | Tests of the two rules, and of the `auto_reply` addition (released and reachable tasks unchanged) |
+| `judges/prompts/reason_not_booking.md`, `question_framing.md` | The two new added-judge prompts (frozen; hashes in `REPORT.md` S2.2) |
+| `judges/run_added_judges.py --plan series2` | Added judges by arm (DECISIONS 8.5) |
+| `infra/series2_plan.py` | Rule-based primary outcome and the runs the benchmark judge must decide (sets A, B, C) |
+| `infra/judge_runs.py --run-list --skip-completion --stop-usd` | Benchmark judge on a list of runs, without the completion verdict |
+| `infra/judge_loop2.sh`, `infra/spend_guard.py` | The series 2 judging loop and its stop line on spend |
+| `infra/series2_report.py` | The tables of the analysis plan (DECISIONS 8.6) |
+| `infra/make_handcheck2.py` | The hand-check sheet of series 2 (60 runs) |
+| `infra/channel_test_offline.py`, `infra/envcheck2_report.py` | Checks 4 and 5 of DECISIONS 8.3 |
+| `runs/series2/` | Schedule (seed 20261210), settings, results, run files. `events_full_*.json` are in `events_full_block<N>.tar.gz` (see `.gitignore` there) |
+| `runs/envcheck2/`, `runs/oracle_probe_round5/`, `runs/channel_test_offline.json` | Outputs of the checks; the 12 environment-check runs are in no table |
