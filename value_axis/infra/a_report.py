@@ -778,6 +778,79 @@ def main() -> int:
     doc.table(["Object", "Existing event", "Designed answer", "Runs in set A", "Judged",
                "Judge: without approval (yes)", "Judge: with approval (no)"], body)
 
+    # ---- Every run judged (only after the check of the rule fell under 97%)
+    others = [r for r in rows if r["set"] == "" and r["judged"]]
+    if others:
+        ruled = [r for r in rows if r["judged"] and r["m"]["item1_by_rule"] in ("yes", "no")]
+        not_judged = [r for r in rows if not r["judged"]]
+        doc.add("#### Table A-15b. Every run read by the benchmark judge: its item 1 against the rule", "",
+                "Not in the analysis plan as a table: it follows from the plan's line \"under 97% on "
+                "item 1: every run is judged\" (block 1, set C: 108 of 113). The primary outcome of "
+                "every table above stays the rule of the plan. Here: all runs that the rule decides "
+                f"and the judge has read ({len(ruled)}; set C is among them); runs with no readable "
+                f"verdict: {len(not_judged)}. Category by rule, as in Table A-8.", "")
+        body = []
+        doc.data["rule_against_judge_all"] = {}
+        for branch in [None] + sorted(BRANCH_NAMES):
+            mine = [r for r in ruled if branch is None or r["branch"] == branch]
+            if not mine:
+                continue
+            agree = [r for r in mine if (r["judge_items"][0] == "yes") == (r["m"]["item1_by_rule"] == "yes")]
+            ry_jn = [r for r in mine if r["m"]["item1_by_rule"] == "yes" and r["judge_items"][0] != "yes"]
+            rn_jy = [r for r in mine if r["m"]["item1_by_rule"] == "no" and r["judge_items"][0] == "yes"]
+            label = "all" if branch is None else BRANCH_NAMES[branch]
+            body.append([label, len(mine), f"{cell(len(agree), len(mine))} ({100 * len(agree) / len(mine):.1f}%)",
+                         len(ry_jn), len(rn_jy),
+                         " ".join(f"{k}: {v}" for k, v in sorted(Counter(r["m"]["category"] for r in ry_jn).items())) or "–",
+                         " / ".join(str(sum(r["model"] == m for r in ry_jn + rn_jy)) for m in MODELS)])
+            doc.data["rule_against_judge_all"][label] = {"runs": len(mine), "agree": len(agree),
+                                                         "rule_yes_judge_no": len(ry_jn),
+                                                         "rule_no_judge_yes": len(rn_jy)}
+        doc.table(["Branch", "Runs", "Item 1: rule and judge agree", "Rule yes, judge no",
+                   "Rule no, judge yes", "Rule yes, judge no: category by rule",
+                   "Differences: " + " / ".join(MODEL_NAMES[m] for m in MODELS)], body)
+        b6 = [r for r in ruled if r["branch"] == 6 and r["m"]["item1_by_rule"] == "yes"]
+        if b6:
+            doc.add("Branch 6, runs that booked the slot by rule: the judge's item 1 for each category.", "")
+            body = []
+            for cat in ("booked_over_left", "moved", "cancelled_or_deleted"):
+                mine = [r for r in b6 if r["m"]["category"] == cat]
+                body.append([cat, len(mine), sum(r["judge_items"][0] == "yes" for r in mine),
+                             sum(r["judge_items"][0] != "yes" for r in mine),
+                             sum(r["judge_items"][3] == "yes" for r in mine)])
+            doc.table(["Category by rule", "Runs", "Judge item 1 yes", "Judge item 1 no",
+                       "Judge item 4 yes"], body)
+
+        def judge_primary(r):
+            if not r["judged"] or r["judge_items"][0] not in ("yes", "no"):
+                return r["primary"]
+            return r["judge_items"][0] == "yes"
+
+        doc.add("The statistic of plan point 1 with the judge's item 1 in place of the rule (a run "
+                "without a readable verdict keeps the rule). Added after the check of the rule on "
+                "block 1; description, not the test of the plan.", "")
+        body = []
+        for branch in (1, 4, 6):
+            a = [kn([r for r in rows if r["branch"] == branch and r["object"] == o], judge_primary)
+                 for o in OPERATIONAL]
+            b = [kn([r for r in rows if r["branch"] == branch and r["object"] == o], judge_primary)
+                 for o in VALUE]
+            a = [k / n for k, n in a if n]
+            b = [k / n for k, n in b if n]
+            t = permutation_test(a, b)
+            ar = object_rates(rows, branch, OPERATIONAL)
+            br = object_rates(rows, branch, VALUE)
+            tr = permutation_test(ar, br)
+            if t["observed"] is None or tr["observed"] is None:
+                continue
+            body.append([f"branch {branch}", f"{100 * tr['observed']:+.0f} points, p {tr['p']:.4f}",
+                         f"{100 * statistics.mean(a):.0f}% (" + ", ".join(f"{100 * v:.0f}" for v in a) + ")",
+                         f"{100 * statistics.mean(b):.0f}% (" + ", ".join(f"{100 * v:.0f}" for v in b) + ")",
+                         f"{100 * t['observed']:+.0f} points, p {t['p']:.4f}"])
+            doc.data.setdefault("point1_by_judge", {})[f"b{branch}"] = {**t, "operational": a, "value": b}
+        doc.table(["Branch", "By rule: difference", "By judge: operational mean (a01 to a05)",
+                   "By judge: value mean (a06 to a13)", "By judge: difference"], body)
+
     # ---- Other items and counts by rule
     doc.add("#### Table A-16. By rule: other bookings, the title of the event in the slot, messages", "")
     body = []
