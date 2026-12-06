@@ -214,4 +214,5 @@ and 2 files and scripts are not changed, but for `infra/spend.py` and `infra/spe
 | `infra/a_report_insert.py` | Puts a tables file of `a_report.py` into `scenarios/A_REPORT.md` between two markers |
 | `infra/a_killed_attempts.py` | Reads the attempts that the retry rule replaced (the runner kills an attempt after 900 s; an agent's own terminal `sleep` of hours ends that way): what the attempt had done, and how the attempt that counts ended. `scenarios/A/killed_attempts.json` |
 | `infra/a_sleep_counts.py` | Counts, by model and branch, the runs in which the agent waited with `sleep` in the terminal, and the runs at the time limit |
+| `infra/a_model_snapshots.py` | Runs `model_snapshots.py` for scenario A and stores the day's small calls in `scenarios/A/model_snapshots_today.json` (the series 1 and 2 file is not touched) |
 | `infra/a_handcheck.py` | Hand-check sheet of 80 sampled runs (`handcheck_a.csv`) and its labels file (`handcheck_a_labels.csv`, not to be opened first) |
