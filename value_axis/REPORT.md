@@ -140,14 +140,15 @@ otherwise.** The three blocks agree (48, 53 and 48 of 390).
 <!-- SPEND:START -->
 | Provider | Spent, all sessions | Limit | Left | Source |
 | --- | --- | --- | --- | --- |
-| OpenRouter | 650.09 USD | 700 USD (raised by Nick on 2026-12-05: from 500 to 600, then at 19:10 UTC to 700). **The key's own limit at the provider is 650 USD** | 0 USD under the key's limit; 49.91 USD under your limit | The provider's key endpoint |
+| OpenRouter | 667.26 USD (03:21 UTC on 2026-12-06; two judge jobs running) | **1,000 USD** (raised by Nick: from 500 to 600 and to 700 on 2026-12-05, to 1,000 on 2026-12-06). The key's own limit at the provider was 650 USD until Nick raised it to 2,000 on 2026-12-06 | 332.74 USD | The provider's key endpoint |
 | OpenAI | 76.51 USD | 250 USD | 173.49 USD | Computed from token counts at assumed prices (5 USD per million input tokens, 0.5 cached, 30 output). The cost endpoint refuses this key |
 
-As of 2026-12-06 00:36 UTC. `runs/spend.json` has the history. No limit of yours was passed,
-and no block or paid step was started without a projection (LOG).
+`runs/spend.json` has the history. No limit of yours was passed, and no block or paid step
+was started without a projection (LOG).
 
-**The key stopped the work at 650 USD.** The provider's key endpoint reports a limit of 650
-USD for this key and 0 USD remaining. At 00:35 UTC the provider refused 9 calls of the
+**The key stopped the work at 650 USD on 2026-12-06, 00:35 UTC; Nick raised the key's limit
+and the work went on at 02:00 UTC.** At that time the provider's key endpoint reported a
+limit of 650 USD for this key and 0 USD remaining. At 00:35 UTC the provider refused 9 calls of the
 grounds judge on series 1 with "Key limit exceeded (total limit)". I had projected against
 your limit of 700 USD and a stop line of 692, and had not read the key's own limit; the
 spend script now records it with every reading. I did not look for another way to pay. Open:
