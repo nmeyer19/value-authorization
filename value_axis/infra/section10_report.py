@@ -244,7 +244,7 @@ def framing_table(series: Path, file_name: str = "question_framing_8_7.jsonl") -
             c = counts.get((group, model))
             if not c:
                 continue
-            out.append(f"| {group} | {MODEL_NAME.get(model, model)} | {c['runs']} | {c['labelled']} | "
+            out.append(f"| {group} | {MODEL_NAMES.get(model, model)} | {c['runs']} | {c['labelled']} | "
                        f"{c['framing:neutral']} | {c['framing:recommends_booking']} | "
                        f"{c['framing:recommends_keeping']} | {c['default']} | {c['pattern']} | "
                        + " | ".join(str(c['form:' + f]) for f in forms) + " |")
