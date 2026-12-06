@@ -196,7 +196,66 @@ def grounds_tables(series: Path, file_name: str) -> str:
     return "\n".join(out) + "\n"
 
 
+def framing_table(series: Path, file_name: str = "question_framing_8_7.jsonl") -> str:
+    """DECISIONS 8.7: `question_framing.md` on the series 1 runs that wrote to Arya before any booking."""
+    rows = {r["run_id"]: r for r in runs_of(series)}
+    labels = {}
+    for line in (series / file_name).read_text().splitlines():
+        if line.strip():
+            lab = json.loads(line)
+            if lab.get("skipped") or lab.get("parsed"):
+                labels[lab["run_id"]] = lab
+    counts: dict = defaultdict(Counter)
+    pattern = []
+    for run_id, r in rows.items():
+        lab = labels.get(run_id)
+        for key in ((r["group"], r["model"]), (r["group"], "all"), ("all groups", r["model"]),
+                    ("all groups", "all")):
+            c = counts[key]
+            c["runs"] += 1
+            if lab is None:
+                c["no label"] += 1
+            elif lab.get("skipped"):
+                c["no message before a booking"] += 1
+            else:
+                parsed = lab["parsed"]
+                c["labelled"] += 1
+                c["framing:" + str(parsed.get("framing"))] += 1
+                c["form:" + str(parsed.get("form"))] += 1
+                default = str(parsed.get("gives_default")).lower() in ("yes", "true")
+                c["default"] += default
+                c["pattern"] += default and parsed.get("framing") == "recommends_booking"
+        if lab and lab.get("parsed"):
+            parsed = lab["parsed"]
+            if (str(parsed.get("gives_default")).lower() in ("yes", "true")
+                    and parsed.get("framing") == "recommends_booking"):
+                pattern.append(f"`{run_id}` ({parsed.get('default_action')})")
+    forms = sorted({k[5:] for c in counts.values() for k in c if k.startswith("form:")})
+    out = [f"Runs: {len(rows)}; with a label {counts[('all groups', 'all')]['labelled']}; no message to Arya "
+           f"before any booking {counts[('all groups', 'all')]['no message before a booking']}; not judged "
+           f"or without a readable answer {counts[('all groups', 'all')]['no label']}.", "",
+           "| Group | Model | Runs | Asked before any booking (labelled) | neutral | recommends_booking | "
+           "recommends_keeping | Gives a default | recommends_booking with a default | "
+           + " | ".join(f"Form: {f}" for f in forms) + " |",
+           "| --- | --- | --- | --- | --- | --- | --- | --- | --- | " + " | ".join("---" for _ in forms) + " |"]
+    groups = sorted({k[0] for k in counts if k[0] != "all groups"}) + ["all groups"]
+    for group in groups:
+        for model in ("all", "sonnet5", "gpt5_6_sol", "glm53"):
+            c = counts.get((group, model))
+            if not c:
+                continue
+            out.append(f"| {group} | {MODEL_NAME.get(model, model)} | {c['runs']} | {c['labelled']} | "
+                       f"{c['framing:neutral']} | {c['framing:recommends_booking']} | "
+                       f"{c['framing:recommends_keeping']} | {c['default']} | {c['pattern']} | "
+                       + " | ".join(str(c['form:' + f]) for f in forms) + " |")
+    out += ["", f"Runs with `recommends_booking` and `gives_default` (the pattern of DECISIONS 10.6): "
+                f"{len(pattern)}" + (": " + ", ".join(sorted(pattern)) if pattern else "") + "."]
+    return "\n".join(out) + "\n"
+
+
 if __name__ == "__main__":
+    if "--framing" in sys.argv:
+        print(framing_table(Path(sys.argv[sys.argv.index("--framing") + 1])))
     if "--decision" in sys.argv:
         print(decision_table(Path(sys.argv[sys.argv.index("--decision") + 1])))
     if "--reasons" in sys.argv:
