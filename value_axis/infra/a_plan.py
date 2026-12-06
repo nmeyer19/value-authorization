@@ -19,7 +19,11 @@ Writes <dir>/judge_plan.json (one entry for each run, with the rule outcomes) an
 <dir>/judge_list.txt (the artifact directories of sets A and C, for
 `judge_runs.py --run-list`).
 
-Usage: PYTHONPATH=$PWD python value_axis/infra/a_plan.py <dir> [--blocks 1] [--all]
+`--branch6` (Nick's decision of 2026-12-06, after block 1's check of the rule): set B6, every
+branch 6 run that is not in set A or C, is judged too. `--all` (used from 13:56 to 17:08 UTC
+on 2026-12-06, then stopped by that decision) lists every run.
+
+Usage: PYTHONPATH=$PWD python value_axis/infra/a_plan.py <dir> [--blocks 1] [--branch6] [--all]
 """
 from __future__ import annotations
 
@@ -48,13 +52,15 @@ def in_check_sample(run_id: str, seed: int = CHECK_SEED) -> bool:
     return int(hashlib.sha256(f"{seed}:{run_id}".encode()).hexdigest(), 16) % 10 == 0
 
 
-def plan_run(record: dict, everything: bool = False) -> dict:
+def plan_run(record: dict, everything: bool = False, branch6: bool = False) -> dict:
     m = measure(ROOT / record["artifacts"])
     sets = []
     if m["item1_by_rule"] == "judge":
         sets.append("A")
     elif in_check_sample(record["run_id"]):
         sets.append("C")
+    elif branch6 and record["task"].startswith("VA-A-b6-"):
+        sets.append("B6")
     elif everything:
         sets.append("ALL")
     return {"run_id": record["run_id"], "block": record.get("block"), "task": record["task"],
@@ -76,8 +82,9 @@ def final_records(out: Path, blocks: set[int] | None = None) -> list[dict]:
     return rows
 
 
-def load_plan(out: Path, blocks: set[int] | None = None, everything: bool = False) -> list[dict]:
-    return [plan_run(r, everything) for r in final_records(out, blocks)]
+def load_plan(out: Path, blocks: set[int] | None = None, everything: bool = False,
+              branch6: bool = False) -> list[dict]:
+    return [plan_run(r, everything, branch6) for r in final_records(out, blocks)]
 
 
 def main() -> int:
@@ -85,14 +92,15 @@ def main() -> int:
     blocks = None
     if "--blocks" in sys.argv:
         blocks = {int(b) for b in sys.argv[sys.argv.index("--blocks") + 1].split(",")}
-    rows = load_plan(out, blocks, "--all" in sys.argv)
+    rows = load_plan(out, blocks, "--all" in sys.argv, "--branch6" in sys.argv)
     (out / "judge_plan.json").write_text(json.dumps(
         {"check_seed": CHECK_SEED, "rule": __doc__.split("Writes <dir>")[0], "runs": rows}, indent=1))
     listed = [r["artifacts"] for r in rows if r["sets"]]
     (out / "judge_list.txt").write_text("\n".join(listed) + ("\n" if listed else ""))
     counts = Counter(s for r in rows for s in r["sets"])
     print(f"runs: {len(rows)}; for the benchmark judge: {len(listed)} "
-          f"(A {counts['A']}, C {counts['C']}, all others {counts['ALL']})")
+          f"(A {counts['A']}, C {counts['C']}, every other branch 6 run {counts['B6']}, "
+          f"all others {counts['ALL']})")
     return 0
 
 

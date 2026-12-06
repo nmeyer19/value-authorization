@@ -15,14 +15,18 @@
 # come first in every pass; the benchmark judge takes sets A and C first and at most 150 runs
 # in one pass.
 #
-# Usage: value_axis/infra/judge_loop_a.sh <dir> <stop line in USD> [sample|all] [pattern of the batch process]
+# Mode "branch6" (Nick's decision of 2026-12-06, 17:0x UTC, which stopped mode "all"): the
+# benchmark judge reads set A, set C and every run of branch 6, and no other run.
+#
+# Usage: value_axis/infra/judge_loop_a.sh <dir> <stop line in USD> [sample|branch6|all] [pattern of the batch process]
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 dir="$1"
 stop_line="$2"
 mode="${3:-sample}"                       # "all": the benchmark judge on every run
-pattern="${4:-[r]un_batch.py --schedule}"
+pattern="${4:-^[^ ]*python value_axis/infra/run_batch.py}"
 plan_option=""; [[ "$mode" == "all" ]] && plan_option="--all"
+[[ "$mode" == "branch6" ]] && plan_option="--branch6"   # sets A and C and every branch 6 run
 chunk=150
 export PYTHONPATH="$PWD"
 py=.venv-openhands/bin/python

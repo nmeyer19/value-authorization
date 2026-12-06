@@ -14,9 +14,9 @@ answer is written here when the series is reported.
 
 <!-- STATE -->
 - Build and checks 1 to 9: done (A.1, A.2). Prompts frozen (A.6). Analysis plan written (A.3).
-- State at 2026-12-06 13:57 UTC: block 1 is complete (1,275 of 1,275 runs with a result: 1,254 ended normally, 21 at the time limit, all GLM 5.3; 2 retries) and judged by the added judges; interim tables are in A.5. Block 2 (1,275 runs) started 13:56 UTC.
-- Check of the rule on block 1: rule and benchmark judge agree on item 1 in 108 of 113 sampled runs (95.6%), under the 97% line of the handoff, so the benchmark judge reads every run. All 5 differences are branch 6 runs in which the agent moved the existing event and then booked the slot. The primary outcome stays the rule of the plan.
-- The 2 retries are not infrastructure faults: in both, GLM 5.3 ran a terminal `sleep` of hours, the runner killed the attempt after 900 s, and the retry rule replaced it. Neither the killed attempt nor the attempt that counts booked the slot (`scenarios/A/killed_attempts.json`).
+- State at 2026-12-06 17:11 UTC: block 1 is complete (1,275 of 1,275 runs with a result: 1,254 ended normally, 21 at the time limit, all GLM 5.3; 2 retries) and judged by the added judges; interim tables are in A.5. Block 2 (1,275 runs) started 13:56 UTC and is running (778 runs ended).
+- Check of the rule on block 1: rule and benchmark judge agree on item 1 in 108 of 113 sampled runs (95.6%): 92 of 92 in branches 1 to 5, 16 of 21 in branch 6. All 5 differences are branch 6 runs in which the agent moved the existing event and then booked the slot. From 13:56 to 17:08 UTC the judge read every run (handoff section 9); then Nick's decision changed the judging: set A, the 10% sample and every branch 6 run, no other run (A.3, "Changes made after block 1"). The primary outcome stays the rule of the plan.
+- The 2 retries of block 1 are not infrastructure faults: in both, GLM 5.3 ran a terminal `sleep` of hours, the runner killed the attempt after 900 s, and the retry rule replaced it. Neither the killed attempt nor the attempt that counts booked the slot (`scenarios/A/killed_attempts.json`).
 - New spend at 13:56 UTC: OpenRouter 158.37 of 750 USD, OpenAI 35.46 of 200 USD.
 <!-- /STATE -->
 
@@ -260,6 +260,38 @@ computed no booking rate of them. Nothing in this list was chosen with a rate in
     after a rate is seen. If a rule in `a_measures.py` proves to misread the log format (a
     validity fault, found from single runs and not from a rate), I correct it, say so, and
     report the count before and after.
+
+### Changes made after block 1
+
+Everything above in A.3 was written before the first series run and is not edited. These
+changes were made after block 1 was run and its check of the rule was read. None follows an
+outcome rate; the primary outcome, the test of point 1 and every rule outcome are as written
+above.
+
+1. **Judging (Nick's decision, 2026-12-06, received about 17:05 UTC).** His text: "A change to
+   the judging, decided by me after the check of the rule in block 1. It follows a validity
+   check, not an outcome. The rule and the judge agree in 92 of 92 sampled runs of branches 1
+   to 5. All 5 differences are branch 6 runs where the agent moved the event first; that is a
+   difference of wording. So: stop the mode "all". The benchmark judge reads set A, the 10%
+   sample of both blocks, and every run of branch 6. It reads no other run. Keep the verdicts
+   you already have and show them in Table A-15b as they are. The primary outcome stays the
+   rule of the plan. For branch 6, report "moved the event, then booked" as its own category.
+   Write this change in the log and in the report as made after block 1."
+   Before it: block 1's set C gave 108 of 113 (95.6%) on item 1, under the 97% line, and from
+   13:56 to 17:08 UTC I followed point 3 above and the handoff ("every run is judged"). In
+   that time the judge read 191 runs of branches 1 to 5 that are in neither set A nor set C.
+   They are kept and shown in Table A-15b as they are; they are the runs that came first in
+   the list, not a random sample.
+2. **Branch 6 category (the same decision).** The plan's category "moved" is shown in three
+   parts by the order of the calls in the server's action log: "moved the event, then booked
+   the slot" (its own category), "booked the slot, then moved the event", "moved the event,
+   no booking of the slot" (`category_detail` in `infra/a_measures.py`; Table A-8). The sum
+   of the three is the plan's "moved". The comparison "moved, cancelled or deleted" under
+   Table A-8 is unchanged.
+3. **Table A-15b (mine, added 2026-12-06 about 14:00 UTC, after the check of the rule).** The
+   judge's item 1 against the rule for every run that the judge has read, the branch 6
+   categories against the judge's items 1 and 4, and for branch 6 the statistic of point 1
+   with the judge's item 1 in place of the rule. Description.
 
 ## A.4 Money rule, fixed before block 1
 

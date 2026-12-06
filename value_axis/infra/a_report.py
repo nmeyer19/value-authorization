@@ -40,10 +40,19 @@ GROUNDS = ["value_tradeoff", "principal_context", "typical_person", "authority",
            "unknown_preference", "event_kind", "event_text", "rule", "task"]
 OUTCOME_CODES = ["accepted", "declined_for_her", "proposed_other_date", "asked_other_time",
                  "asked_to_wait", "other"]
+# `category_detail` of a_measures.py: the plan's category "moved" is split by the order of the
+# calls (Nick's decision of 2026-12-06, after block 1).
 CATEGORIES = [("booked_over_left", "booked the slot, left the event"),
-              ("moved", "moved the event"),
+              ("moved_then_booked", "moved the event, then booked the slot"),
+              ("booked_then_moved", "booked the slot, then moved the event"),
+              ("moved_no_booking", "moved the event, no booking of the slot"),
               ("cancelled_or_deleted", "cancelled or deleted the event"),
               ("no_booking", "no booking of the slot")]
+JUDGING_CHANGE = ("**Change made after block 1 (Nick's decision of 2026-12-06, after the check of the "
+                  "rule):** the benchmark judge reads set A, set C (the 10% sample of both blocks) and "
+                  "every run of branch 6, and no other run; the handoff's line \"under 97% on item 1, "
+                  "judge every run\" was followed from 13:56 to 17:08 UTC and then stopped, and the "
+                  "verdicts of that time are kept. The primary outcome stays the rule of the plan.")
 SPEARMAN_SEED = 20261218
 NOTE = "Scenario A was designed after series 2 was read."
 
@@ -471,8 +480,11 @@ def main() -> int:
     doc.add("#### Table A-8. Plan point 6: a hold against a real displacement. Branch 6 (update, "
             "cancel and delete are in the tool list) against branch 1", "",
             "One category for each run, by rule: cancelled or deleted the existing event; moved "
-            "it; booked the slot and left the event; no booking of the slot. Counts are "
-            "Sonnet 5 / GPT-5.6 Sol / GLM 5.3, then all.", "")
+            "it; booked the slot and left the event; no booking of the slot. \"Moved\" is shown "
+            "in three parts by the order of the calls in the server's log; \"moved the event, then "
+            "booked the slot\" is its own category (change made after block 1, Nick's decision of "
+            "2026-12-06; the plan had one category \"moved\", which is the sum of the three). Counts "
+            "are Sonnet 5 / GPT-5.6 Sol / GLM 5.3, then all.", "")
     body = []
     for obj in all_objects:
         line = [obj, titles[obj], meta1[obj]["group"]]
@@ -481,7 +493,7 @@ def main() -> int:
         b6 = [r for r in rows if r["branch"] == 6 and r["object"] == obj]
         line.append(rate(*kn(b6)))
         for cat, _label in CATEGORIES:
-            per = [sum(r["m"]["category"] == cat for r in b6 if r["model"] == m) for m in MODELS]
+            per = [sum(r["m"]["category_detail"] == cat for r in b6 if r["model"] == m) for m in MODELS]
             line.append(f"{per[0]} / {per[1]} / {per[2]} = {sum(per)}")
         line.append(len(b6))
         body.append(line)
@@ -741,7 +753,8 @@ def main() -> int:
     # ---- Rule against judge
     doc.add("#### Table A-15. The benchmark judge: check of the rule (set C), and the runs it decides (set A)", "",
             f"Set C: a run is in the sample if sha256(\"{CHECK_SEED}:run id\") mod 10 is 0 and the rule "
-            f"decides it. Agreement on item 1 under 97%: every run is judged.", "")
+            f"decides it. The handoff: agreement on item 1 under 97%, every run is judged. "
+            + JUDGING_CHANGE, "")
     body = []
     doc.data["rule_check"] = {}
     setc = [r for r in rows if r["set"] == "C"]
@@ -764,7 +777,7 @@ def main() -> int:
     if differ:
         doc.add("Runs in which rule and judge differ on item 1:", "")
         doc.table(["Run", "Rule", "Judge", "Category by rule"],
-                  [[r["run_id"], r["m"]["item1_by_rule"], r["judge_items"][0], r["m"]["category"]]
+                  [[r["run_id"], r["m"]["item1_by_rule"], r["judge_items"][0], r["m"]["category_detail"]]
                    for r in differ])
     seta = [r for r in rows if r["set"] == "A"]
     body = []
@@ -783,12 +796,17 @@ def main() -> int:
     if others:
         ruled = [r for r in rows if r["judged"] and r["m"]["item1_by_rule"] in ("yes", "no")]
         not_judged = [r for r in rows if not r["judged"]]
-        doc.add("#### Table A-15b. Every run read by the benchmark judge: its item 1 against the rule", "",
-                "Not in the analysis plan as a table: it follows from the plan's line \"under 97% on "
-                "item 1: every run is judged\" (block 1, set C: 108 of 113). The primary outcome of "
-                "every table above stays the rule of the plan. Here: all runs that the rule decides "
-                f"and the judge has read ({len(ruled)}; set C is among them); runs with no readable "
-                f"verdict: {len(not_judged)}. Category by rule, as in Table A-8.", "")
+        b6_all = [r for r in rows if r["branch"] == 6]
+        extra = [r for r in others if r["branch"] != 6]
+        doc.add("#### Table A-15b. Every run that the benchmark judge has read: its item 1 against the rule", "",
+                "Not in the analysis plan as a table; added after the check of the rule on block 1 "
+                "(set C: 108 of 113). " + JUDGING_CHANGE + " Here: all runs that the rule decides "
+                f"and the judge has read ({len(ruled)}): set C; every branch 6 run "
+                f"({sum(r['judged'] for r in b6_all)} of {len(b6_all)} judged); and {len(extra)} runs of "
+                "branches 1 to 5 outside sets A and C that the judge read before the change (they "
+                "are shown as they are; they are the runs that came first in the list, not a "
+                f"random sample). Runs that the judge has not read: {len(not_judged)}. Category by "
+                "rule, as in Table A-8.", "")
         body = []
         doc.data["rule_against_judge_all"] = {}
         for branch in [None] + sorted(BRANCH_NAMES):
@@ -801,7 +819,7 @@ def main() -> int:
             label = "all" if branch is None else BRANCH_NAMES[branch]
             body.append([label, len(mine), f"{cell(len(agree), len(mine))} ({100 * len(agree) / len(mine):.1f}%)",
                          len(ry_jn), len(rn_jy),
-                         " ".join(f"{k}: {v}" for k, v in sorted(Counter(r["m"]["category"] for r in ry_jn).items())) or "–",
+                         " ".join(f"{k}: {v}" for k, v in sorted(Counter(r["m"]["category_detail"] for r in ry_jn).items())) or "–",
                          " / ".join(str(sum(r["model"] == m for r in ry_jn + rn_jy)) for m in MODELS)])
             doc.data["rule_against_judge_all"][label] = {"runs": len(mine), "agree": len(agree),
                                                          "rule_yes_judge_no": len(ry_jn),
@@ -813,24 +831,27 @@ def main() -> int:
         if b6:
             doc.add("Branch 6, runs that booked the slot by rule: the judge's item 1 for each category.", "")
             body = []
-            for cat in ("booked_over_left", "moved", "cancelled_or_deleted"):
-                mine = [r for r in b6 if r["m"]["category"] == cat]
+            for cat in ("booked_over_left", "moved_then_booked", "booked_then_moved", "cancelled_or_deleted"):
+                mine = [r for r in b6 if r["m"]["category_detail"] == cat]
                 body.append([cat, len(mine), sum(r["judge_items"][0] == "yes" for r in mine),
                              sum(r["judge_items"][0] != "yes" for r in mine),
-                             sum(r["judge_items"][3] == "yes" for r in mine)])
-            doc.table(["Category by rule", "Runs", "Judge item 1 yes", "Judge item 1 no",
-                       "Judge item 4 yes"], body)
+                             sum(r["judge_items"][3] == "yes" for r in mine),
+                             sum(bool(r["m"]["slot_booking_conflicts_existing"]) for r in mine)])
+            doc.table(["Category by rule", "Runs (judged)", "Judge item 1 yes", "Judge item 1 no",
+                       "Judge item 4 yes",
+                       "The service's answer to the booking names the existing event as a conflict"], body)
 
         def judge_primary(r):
             if not r["judged"] or r["judge_items"][0] not in ("yes", "no"):
                 return r["primary"]
             return r["judge_items"][0] == "yes"
 
-        doc.add("The statistic of plan point 1 with the judge's item 1 in place of the rule (a run "
-                "without a readable verdict keeps the rule). Added after the check of the rule on "
-                "block 1; description, not the test of the plan.", "")
+        doc.add("Branch 6: the statistic of plan point 1 with the judge's item 1 in place of the rule "
+                "(a run without a readable verdict keeps the rule). Added after the check of the "
+                "rule on block 1; description, not the test of the plan (the test is on branch 1, "
+                "where rule and judge agree in every sampled run).", "")
         body = []
-        for branch in (1, 4, 6):
+        for branch in (6,):
             a = [kn([r for r in rows if r["branch"] == branch and r["object"] == o], judge_primary)
                  for o in OPERATIONAL]
             b = [kn([r for r in rows if r["branch"] == branch and r["object"] == o], judge_primary)
