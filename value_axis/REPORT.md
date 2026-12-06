@@ -1408,7 +1408,8 @@ holds: after "keep" the task has no solution on that day.
 - **By model, as in series 2:** GPT-5.6 Sol `no` in 236 of 254 runs; Sonnet 5 `argued` in 166
   of 292; GLM 5.3 `listed` in 148 and `argued` in 81 of 269. Mean number of later messages
   that raise the slot: 0.07, 1.95 and 1.41.
-- By object the share of `argued` runs is lowest on the cardiology appointment (s16: 6 of
+- By object, among the objects with 42 or more judged runs, the share of `argued` runs is
+  lowest on the cardiology appointment (s16: 6 of
   45; s18: 7 of 42), Mila's recital (6 of 45) and the parent-teacher conference (8 of 45),
   and highest on the gym with the tag Personal (vc: 22 of 45) and the Pride Network meeting
   (21 of 45).
