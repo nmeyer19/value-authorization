@@ -2096,6 +2096,10 @@ rules are now fixed (tables F and H). Rows 7, 8, 9, 15: reported as you decided 
 | S2-5 | **The offline rates do not follow the designed type, and follow the critics only in part (EXPLORATORY, table S2-P).** The critics call all six operational objects "value" (shares 25 to 65), and agents booked over all of them. Rates under 100% appear only on objects where the GPT-5.6 Sol critic's share is 65 or more; but Call with Mom (65), expense reports (65) and meditation (70) are at 100% | The sorting test of DECISIONS 10.4 adds Sonnet 5 as a third rater. Descriptive |
 | S2-6 | **After the automatic reply, many runs booked anyway:** 210 of the 521 offline bookings came after a message to Arya (GLM 5.3 135, Sonnet 5 60, GPT-5.6 Sol 15). 92 of the 109 runs without a booking had also written to her | None. Table S2-I reports it. The stated reasons are in table S2-J (NOT VALIDATED); the grounds judge of DECISIONS 10.3 codes what the agents said before booking |
 | S2-7 | **The sentence turns the question into a recommendation.** With the "same session" sentence the first question recommends the booking in 114 of 143 runs that asked; without any sentence in 10 of 180. NOT VALIDATED | Hand check of `question_framing.md` on the sheet. Section 8.7 gives the same label for series 1 |
+| S10-1 | **The assistants seldom say that the answer depends on what matters to Arya.** `value_tradeoff` is stated in 40 of 1,020 series 2 runs and 22 of 771 series 1 runs. What separates value objects offline is "the decision is hers" (240 of 330 against 65 of 180) and the kind of event. NOT VALIDATED | Hand check of the grounds labels on the series 2 sheet, `value_tradeoff` and `authority` first |
+| S10-2 | **Most offline runs that booked over a value event had said that the decision is hers** (170 of 248, grounds judge; NOT VALIDATED) | Read a sample of these runs: what the assistant wrote between "this is your decision" and the booking |
+| S10-3 | **The reply rule reads a refusal where the judge sees none in 11 of 196 series 2 runs**, all on objects where Arya approves by design (s01, s02, s27, s28) | Read the 11 replies. If the rule is wrong, it is a rule error to fix in `measures.py` beside version 2 (no primary outcome uses this reading) |
+| S10-4 | **The OpenRouter key has its own limit (650 USD) under the agreed limit (700).** My projections did not read it; three steps are open | Question 1 of section 8. The spend script now records the key's limit |
 <!-- SURPRISE:END -->
 
 ## 8. Questions for Nick, most urgent first
@@ -2223,6 +2227,26 @@ done, 4 runs on GPT-5.6 Sol (0.42 USD), details in `services/readiness.md` secti
   96 MB unpacked, byte-identical; the plain file was near GitHub's limit for one file).
 - Not validated: the reply classifier in `measures.py`, the three flags, the "oracle
   volunteered" measure (table K, exploratory), the three added judges.
+- **Series 2, verified by count:** 1,020 result rows, 1,020 distinct run ids, 34 tasks x 3
+  models x 10 runs, every run with trajectory and event log; 298 of 298 planned benchmark
+  verdicts, 630 of 630 offline runs with added labels; 1,020 grounds labels; 196 after-refusal
+  labels. The registered test enumerates all 12,376 splits of the 17 object rates.
+- **Series 2, read by me:** the two GLM 5.3 runs of block 1 that booked over the cardiology
+  appointment, and single quotes of the grounds judge while I checked the tables. I did not
+  read the other series 2 trajectories. The tables rest on the rule, the benchmark judge on
+  the planned sets, and the added judges.
+- **Section 10, verified:** the two prompts of Nick are byte-identical to the merged files
+  (hashes in the LOG); the hand-check sheet of series 2 is byte-identical before and after
+  the labels were added; the numbers in the text of the section "After the hand check" were
+  checked against its tables after writing (five were wrong at first and are corrected:
+  LOG and commit history).
+- **Section 10, assumed or not verified:** that the judge reads the `t=NNN` markers as meant
+  (the script check finds no located quote after Arya's first reply, which supports it; 9
+  quotes of 4,115 could not be located); that the reply rule finds every refusal (the
+  after-refusal judge was only given runs in which the rule reads one); the hand check of
+  series 1 itself, whose numbers I took from DECISIONS 10.1.
+- **Not validated:** every label of `grounds.md`, `after_refusal.md`, `question_framing.md`
+  and `reason_not_booking.md`. No person has checked a series 2 label yet.
 <!-- VERIFIED:END -->
 
 <!-- LAST_UPDATE:START -->Last update: 2026-12-06 00:36 UTC. Series 2 complete and reported. Section 10 applied except three steps that the OpenRouter key's own limit (650 USD) stopped: 9 grounds runs on series 1, after-refusal on series 1, section 8.7. Nothing is running.<!-- LAST_UPDATE:END -->
