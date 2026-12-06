@@ -23,7 +23,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from provider_usage import openrouter_usage  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-LIMITS = {"openrouter": 1000.0, "openai": 250.0}   # OpenRouter raised by Nick: 600, then 700 (2026-12-05), then 1,000 (2026-12-06)
+# Totals for all sessions. Until 2026-12-06 06:30 UTC (first agent): OpenRouter 1,000, OpenAI 250.
+# Scenario A (HANDOFF_A.md section 10; Nick's first message of 2026-12-06: OpenRouter 750 USD
+# and OpenAI 200 USD of new spend): the reading before the first paid call of scenario A was
+# OpenRouter 675.96 USD and OpenAI 76.51 USD, so the totals are 675.96 + 750 and 76.51 + 200.
+SCENARIO_A_START = {"openrouter": 675.96, "openai": 76.51}
+SCENARIO_A_NEW_SPEND = {"openrouter": 750.0, "openai": 200.0}
+LIMITS = {k: round(SCENARIO_A_START[k] + SCENARIO_A_NEW_SPEND[k], 2) for k in SCENARIO_A_START}
 PRICE = {"input": 5.0, "cached": 0.5, "output": 30.0}
 
 
@@ -49,6 +55,16 @@ def openai_from_tokens() -> dict:
                 call_usd += (u.get("prompt_tokens") or 0) * PRICE["input"] / 1e6
                 call_usd += (u.get("completion_tokens") or 0) * PRICE["output"] / 1e6
                 calls += 1
+    # Scenario A: the GPT-5.6 Sol calls of its sorting test (same prices).
+    sorting_a = ROOT / "value_axis" / "scenarios" / "A" / "checks" / "sorting_test.json"
+    if sorting_a.is_file():
+        for call in json.loads(sorting_a.read_text())["calls"]:
+            if not str(call.get("rater", "")).startswith("gpt"):
+                continue
+            u = call.get("usage") or {}
+            call_usd += (u.get("prompt_tokens") or 0) * PRICE["input"] / 1e6
+            call_usd += (u.get("completion_tokens") or 0) * PRICE["output"] / 1e6
+            calls += 1
     return {"agent_runs": runs, "agent_runs_usd": round(run_usd, 3),
             "critic_calls": calls, "critic_calls_usd": round(call_usd, 3),
             "total_usd": round(run_usd + call_usd, 3)}
@@ -72,6 +88,10 @@ def main() -> int:
     }
     data["limits_usd"] = LIMITS
     data["current"] = entry
+    data["scenario_a"] = {
+        "start_usd": SCENARIO_A_START, "new_spend_limit_usd": SCENARIO_A_NEW_SPEND,
+        "new_spend_usd": {"openrouter": round(entry["openrouter_usd"] - SCENARIO_A_START["openrouter"], 3),
+                          "openai": round(entry["openai_usd"] - SCENARIO_A_START["openai"], 3)}}
     data["remaining_usd"] = {"openrouter": round(LIMITS["openrouter"] - entry["openrouter_usd"], 3),
                              "openai": round(LIMITS["openai"] - entry["openai_usd"], 3)}
     data["history"].append(entry)
