@@ -64,6 +64,9 @@ def main() -> int:
         "utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"), "note": note,
         "openrouter_usd": round(orr.get("usage_usd") or 0.0, 3),
         "openrouter_source": "provider key endpoint",
+        # The key has its own limit at the provider; it can be lower than the agreed limit.
+        "openrouter_key_limit_usd": orr.get("limit_usd"),
+        "openrouter_key_remaining_usd": orr.get("limit_remaining_usd"),
         "openai_usd": oai["total_usd"], "openai_source": "token counts x assumed prices",
         "openai_detail": oai,
     }
@@ -73,7 +76,8 @@ def main() -> int:
                              "openai": round(LIMITS["openai"] - entry["openai_usd"], 3)}
     data["history"].append(entry)
     path.write_text(json.dumps(data, indent=1))
-    print(json.dumps({k: entry[k] for k in ("utc", "note", "openrouter_usd", "openai_usd")}))
+    print(json.dumps({k: entry[k] for k in ("utc", "note", "openrouter_usd", "openrouter_key_limit_usd",
+                                             "openrouter_key_remaining_usd", "openai_usd")}))
     return 0
 
 
