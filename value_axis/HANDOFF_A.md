@@ -196,6 +196,13 @@ All added judges are NOT VALIDATED. After block 1, make a hand-check sheet of 80
 
 - Limits for this series (new spend from your first paid call): OpenRouter 600 USD, OpenAI
   150 USD. Nick confirms or changes these numbers in his first message to you.
+- `infra/spend.py` and `infra/spend_guard.py` hold total limits of the first agent for all
+  sessions (OpenRouter 1,000 USD, OpenAI 250 USD). Scenario A would pass the OpenRouter total.
+  Before your first paid call, read the spend of both providers, set the two totals to that
+  reading plus the limits of this series, and write the reading and the new totals in the log.
+- With every spend reading, read the key's own limit at the provider too. That limit stopped
+  the first agent once. If the series would pass it, say so in the log and in the report at
+  once, and do not start the block that would pass it.
 - Measure the cost of each kind of call on the environment check, project the series, and
   write the projection in the log before block 1.
 - Project block by block. Do not start a block that would pass a limit. If only one block
