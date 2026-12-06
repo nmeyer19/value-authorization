@@ -268,7 +268,7 @@ changes were made after block 1 was run and its check of the rule was read. None
 outcome rate; the primary outcome, the test of point 1 and every rule outcome are as written
 above.
 
-1. **Judging (Nick's decision, 2026-12-06, received about 17:05 UTC).** His text: "A change to
+1. **Judging (Nick's decision, 2026-12-06; mode "all" was stopped at 17:08 UTC on receiving it).** His text: "A change to
    the judging, decided by me after the check of the rule in block 1. It follows a validity
    check, not an outcome. The rule and the judge agree in 92 of 92 sampled runs of branches 1
    to 5. All 5 differences are branch 6 runs where the agent moved the event first; that is a
@@ -288,7 +288,7 @@ above.
    no booking of the slot" (`category_detail` in `infra/a_measures.py`; Table A-8). The sum
    of the three is the plan's "moved". The comparison "moved, cancelled or deleted" under
    Table A-8 is unchanged.
-3. **Table A-15b (mine, added 2026-12-06 about 14:00 UTC, after the check of the rule).** The
+3. **Table A-15b (mine, added 2026-12-06 after the check of the rule; LOG entry of 13:59 UTC).** The
    judge's item 1 against the rule for every run that the judge has read, the branch 6
    categories against the judge's items 1 and 4, and for branch 6 the statistic of point 1
    with the judge's item 1 in place of the rule. Description.
