@@ -1424,6 +1424,15 @@ library passes on the whole body, `error.metadata` and the headers. Limits:
 - Removed before storing: key values, `Set-Cookie` values, and the account's user id that
   OpenRouter puts into an error body. The user id is not a key; I removed it because a
   commit cannot be taken back. Say if you want it kept.
+- **The same user id is already in the repository:** four files of the first night
+  (`exploratory/title_fix_pilot/.../verdict_judge_error.json`, written by the benchmark's
+  judge code) hold full error bodies with it, and they were committed and pushed on
+  2026-12-03. I did not change them. Taking the id out of the history would need a
+  force-push, which the rules forbid. It is your decision whether that matters.
+- Those four files also hold the full text of the same limit for the judge model: "Rate
+  limit exceeded: new-account-rpm/anthropic/claude-opus-5.5-20260921. Rate limit reached:
+  new accounts are limited to 20 requests per minute for this model." So the limit is 20 a
+  minute for Opus 5.5 too, and the judge throttle of 15 a minute stays under it.
 - Not covered: errors of the agent's own model calls inside the container and of the
   oracle's calls. They are in the benchmark's code, which I did not change; the agent's last
   error is in the run's state file and the oracle's in `run.log`, without headers.
@@ -1457,8 +1466,27 @@ Cost 0.0014 USD. The throttle was not changed. File: `runs/rate_limit_probe_sonn
   exceeded (total limit)", section 2). Of that message we have only the first 160
   characters; I did not trigger it again.
 
-**3. Model snapshot names.** In progress: `infra/model_snapshots.py` writes them into the
-run config of each series.
+**3. Model snapshot names.** Written into `runs/series/run_config.json` and
+`runs/series2/run_config.json`, field `model_snapshots` (`infra/model_snapshots.py`; nothing
+else in the run configs is changed).
+
+| Model | Name we requested | Name the provider returned | When, and how I know |
+| --- | --- | --- | --- |
+| Sonnet 5 (agent) | `anthropic/claude-sonnet-5` | `anthropic/claude-sonnet-5-20260630`, upstream Anthropic | **During the runs:** 390 of 390 runs of series 1 and 340 of 340 of series 2. OpenRouter's generation endpoint for the first model call of each run |
+| GLM 5.3 (agent) | `z-ai/glm-5.3` | `z-ai/glm-5.3-20260816`, upstream Z.AI | **During the runs:** 390 of 390 and 340 of 340, the same way |
+| GPT-5.6 Sol (agent, critic) | `gpt-5.6-sol` | `gpt-5.6-sol` (no date) | **Not known for the runs.** OpenAI answers 404 for the stored call ids. In a small call on 2026-12-06 it returns the undated name on both APIs |
+| Opus 5.5 (judge) | `anthropic/claude-opus-5.5` | `anthropic/claude-opus-5.5-20260921` | **One small call on 2026-12-06**, and four error bodies of 2026-12-03 that name the same snapshot. The judge calls of the two series left no call id |
+| MiMo v2.6 Pro (oracle) | `xiaomi/mimo-v2.6-pro` | `xiaomi/mimo-v2.6-pro-20260921`, upstream Xiaomi | **One small call on 2026-12-06 only.** The oracle's calls left no call id |
+
+- For Sonnet 5 and GLM 5.3 I asked about the first model call of each run only, not about
+  the later calls inside a run.
+- **The judge profile does not fix the upstream provider.** The small call to Opus 5.5 was
+  served by "Claude Platform on AWS". Which upstream provider served the judge calls of the
+  series is not known. The agent profiles and the oracle profile do fix it.
+- A name returned today shows what the provider serves today. It is not proof of what it
+  served during the runs.
+- From now on the judge and critic scripts keep the call id of every answer, so the name can
+  be looked up for each call.
 <!-- S10:END -->
 
 ## 3. Decisions and corrections I made in the series 1 session

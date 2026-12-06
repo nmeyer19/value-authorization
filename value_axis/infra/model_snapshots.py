@@ -147,7 +147,8 @@ def main() -> int:
             "requested": profiles()["gpt5_6_sol_high"]["model"],
             "returned_by_the_provider_during_the_runs": None,
             "why_not_known": "the run files hold only the requested name, and OpenAI does not return "
-                             "the stored answers of the runs (HTTP 404 for the call ids in the event logs)",
+                             "the stored answers of the runs (HTTP 404 for the call ids in the event logs); "
+                             "in a small call OpenAI returns the name without a date",
         }
         block = {
             "recorded_utc": now(),
