@@ -77,8 +77,9 @@ def ask_sonnet() -> dict:
             parsed, text, use = critics.ask(config[PROFILE], prompts[suffix], MAX_TOKENS)
             return {"suffix": suffix, "repeat": rep, "parsed": parsed, "raw": text, "usage": use}
         except Exception as exc:  # noqa: BLE001
+            detail = critics.record_error(exc, "sorting_test.py", {"suffix": suffix, "repeat": rep})
             return {"suffix": suffix, "repeat": rep, "parsed": None, "raw": "",
-                    "error": f"{type(exc).__name__}: {str(exc)[:200]}"}
+                    "error": critics.error_full(exc), "error_detail": detail}
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         calls = list(pool.map(work, jobs))

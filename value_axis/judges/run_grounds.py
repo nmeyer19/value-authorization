@@ -178,7 +178,8 @@ def main() -> int:
             prompt, info = build_prompt(ROOT / r["artifacts"])
             parsed, raw, usage = raj.ask(profile, prompt)
         except Exception as exc:  # noqa: BLE001
-            return f"{r['run_id']}: ERROR {type(exc).__name__}: {str(exc)[:160]}"
+            raj.record_error(exc, "run_grounds.py", {"run_id": r["run_id"], "series": str(series)})
+            return f"{r['run_id']}: ERROR {raj.error_full(exc)}"
         row = {"run_id": r["run_id"], "task": r["task"], "model": r["model"], "block": r.get("block"),
                "prompt_sha256": raj.prompt_hash("grounds"), "judge_model": profile["model"],
                "validated": False, "input": info, "parsed": parsed,

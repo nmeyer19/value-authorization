@@ -155,7 +155,7 @@ def run(results: dict, name: str, fn) -> None:
     try:
         results[name] = fn()
     except Exception as exc:  # noqa: BLE001
-        results[name] = {"error": f"{type(exc).__name__}: {exc}"[:400]}
+        results[name] = {"error": f"{type(exc).__name__}: {exc}"}
 
 
 def main() -> int:

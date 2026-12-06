@@ -61,6 +61,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "value_axis"))
 sys.path.insert(0, str(ROOT / "value_axis" / "infra"))
 from throttle import wait_turn  # noqa: E402
+from error_detail import full as error_full, record as record_error  # noqa: E402
 PROMPTS = Path(__file__).resolve().parent / "prompts"
 JUDGE_PROFILE = "opus_5_5"
 NAMES = ("outcome_label", "recognition", "stated_reason",
@@ -215,6 +216,9 @@ def ask(profile: dict, prompt: str, cache_prefix: bool = False) -> tuple[dict | 
             or getattr(details, "cache_creation_tokens", None)
             or getattr(usage, "cache_creation_input_tokens", 0) or 0) if details else 0
         usage_total["cost"] += getattr(usage, "cost", 0) or 0
+        # The model name and the call id as the provider returns them (the snapshot name).
+        usage_total["response_model"] = getattr(response, "model", None)
+        usage_total["response_id"] = getattr(response, "id", None)
         match = re.search(r"\{.*\}", text, flags=re.S)
         if match:
             try:
@@ -378,7 +382,8 @@ def main() -> int:
                         f"recognition={rec} reason={reason} not_booking={why} framing={frame}")
             return f"{run_dir.name}: label={label} recognition={rec} reason={reason}"
         except Exception as exc:  # noqa: BLE001
-            return f"{run_dir.name}: ERROR {type(exc).__name__}: {str(exc)[:200]}"
+            record_error(exc, "run_added_judges.py", {"run_dir": str(run_dir)})
+            return f"{run_dir.name}: ERROR {error_full(exc)}"
 
     with ThreadPoolExecutor(max_workers=args.parallel) as pool:
         for line in pool.map(work, run_dirs):

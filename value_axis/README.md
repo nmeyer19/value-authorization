@@ -179,3 +179,11 @@ sorting test. Results: `REPORT.md`, section "After the hand check".
 | `infra/add_handcheck2_labels.py` | Adds the grounds and after-refusal labels to `runs/series2/handcheck2_labels.csv` (the sheet is not touched) |
 
 These scripts write no file inside a run directory, so series 1 stays as it was.
+
+## Error records, provider limits, snapshot names (since 2026-12-06)
+
+| File | Purpose |
+| --- | --- |
+| `infra/error_detail.py` | Keeps a provider's error in full (message, status, body, `error.metadata`, response headers) and appends it to `runs/error_log.jsonl`. Used by every script that calls a model. Removes keys, cookie values and the account's user id before storing |
+| `infra/rate_limit_probe.py` | Triggers a model's limit of requests a minute once (at most 40 small calls) and stores every answer with all headers: `runs/rate_limit_probe_<profile>.json` |
+| `infra/model_snapshots.py` | Writes the model snapshot names that the providers return into `<series dir>/run_config.json` (field `model_snapshots`); per-run answers in `<series dir>/model_snapshots_calls.json` |

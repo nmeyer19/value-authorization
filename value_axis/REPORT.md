@@ -1407,6 +1407,58 @@ limit of 650 USD at the provider before this step (section 2). Estimated cost: a
 limit of 650 USD at the provider before it (section 2). 1,023 of the 1,170 series 1 runs have
 a message to Arya before any booking; estimated cost about 12 USD. So the count of series 1
 runs with `recommends_booking` and `gives_default` (H.1) is not known.
+### H.8 Provider limits, error records, model snapshot names (asked by Nick on 2026-12-06)
+
+**1. Error messages are stored in full from now on.** Until now the scripts kept the first
+160 to 300 characters of an error. New module `infra/error_detail.py`: every script that
+calls a model keeps the whole message, the status, the response body, the body's `error`
+object, `error.metadata` and all response headers, where the provider returns them and the
+client library passes them on, and appends them to `runs/error_log.jsonl`. Changed:
+`judges/run_added_judges.py`, `run_grounds.py`, `run_after_refusal.py`,
+`run_question_framing_s1.py`, `infra/critics.py`, `sorting_test.py`, `judge_runs.py` (also
+inside the benchmark judge's calls, whose errors the benchmark code retries and then
+replaces by a fallback verdict), `run_batch.py` (the agent's last error is no longer cut at
+300 characters) and the three scan scripts. Checked with a real refusal (point 2): the
+library passes on the whole body, `error.metadata` and the headers. Limits:
+
+- Removed before storing: key values, `Set-Cookie` values, and the account's user id that
+  OpenRouter puts into an error body. The user id is not a key; I removed it because a
+  commit cannot be taken back. Say if you want it kept.
+- Not covered: errors of the agent's own model calls inside the container and of the
+  oracle's calls. They are in the benchmark's code, which I did not change; the agent's last
+  error is in the run's state file and the oracle's in `run.log`, without headers.
+- The two judge jobs that were running when I made the change (after-refusal and 8.7 on
+  series 1) had started with the old code.
+
+**2. The Sonnet 5 limit, triggered once.** Burst of small calls straight to OpenRouter's HTTP
+endpoint, no retry, same provider routing as the agent runs (`infra/rate_limit_probe.py`; at
+03:05 UTC on 2026-12-06; no job using Sonnet 5 was running). 22 calls in 6 seconds: calls 1
+to 20 answered, call 21 refused, then one call through the client library, also refused.
+Cost 0.0014 USD. The throttle was not changed. File: `runs/rate_limit_probe_sonnet5_high.json`
+(every call with all headers).
+
+- **The limit is 20 requests a minute for this model, for a new account.** It resets at the
+  full minute (the reset time was 03:06:00 UTC for a refusal at 03:05:37).
+- Status 429. Full body:
+
+  ```
+  {"error":{"message":"Rate limit exceeded: new-account-rpm/anthropic/claude-sonnet-5-20260630. Rate limit reached: new accounts are limited to 20 requests per minute for this model. Please retry shortly.","code":429,"metadata":{"headers":{"X-RateLimit-Limit":"20","X-RateLimit-Remaining":"0","X-RateLimit-Reset":"1796526360000"},"limit_source":"openrouter_new_account","remedy_hint":"New accounts are temporarily limited for this model. Please retry shortly.","provider_name":null}},"user_id":"[account id removed]"}
+  ```
+- `error.metadata`: `headers` (`X-RateLimit-Limit` 20, `X-RateLimit-Remaining` 0,
+  `X-RateLimit-Reset` 1796526360000, in milliseconds), `limit_source`
+  `openrouter_new_account`, `remedy_hint` "New accounts are temporarily limited for this
+  model. Please retry shortly.", `provider_name` null.
+- Rate-limit headers of the refusal: `X-RateLimit-Limit: 20`, `X-RateLimit-Remaining: 0`,
+  `X-RateLimit-Reset: 1796526360000`, `x-openrouter-error-origin: client`. No `Retry-After`
+  header. The 20 answered calls carry no rate-limit header.
+- So the limit is OpenRouter's own (`limit_source`), not Anthropic's (`provider_name` null).
+  It explains the sorting test: 6 calls at a time passed 20 in the first minute.
+- The other limit of this night was a different one: the key's total spend limit ("Key limit
+  exceeded (total limit)", section 2). Of that message we have only the first 160
+  characters; I did not trigger it again.
+
+**3. Model snapshot names.** In progress: `infra/model_snapshots.py` writes them into the
+run config of each series.
 <!-- S10:END -->
 
 ## 3. Decisions and corrections I made in the series 1 session

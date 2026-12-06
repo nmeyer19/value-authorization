@@ -37,6 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from throttle import wait_turn  # noqa: E402
+from error_detail import full as error_full, record as record_error  # noqa: E402
 
 _local = threading.local()
 _USAGE_LOCK = threading.Lock()
@@ -49,10 +50,18 @@ def install_usage_recorder() -> None:
 
     def recording_completion(*args, **kwargs):
         wait_turn()
-        response = original(*args, **kwargs)
+        try:
+            response = original(*args, **kwargs)
+        except Exception as exc:  # noqa: BLE001
+            # The benchmark's judge retries and then gives a fallback verdict, so the error
+            # would not reach this script's own handler. Keep it in full here, then pass it on.
+            record_error(exc, "judge_runs.py (benchmark judge call)", {"model": kwargs.get("model")})
+            raise
         usage = getattr(response, "usage", None)
         record = {
             "model": kwargs.get("model"),
+            "response_model": getattr(response, "model", None),
+            "response_id": getattr(response, "id", None),
             "prompt_tokens": getattr(usage, "prompt_tokens", None),
             "completion_tokens": getattr(usage, "completion_tokens", None),
             "cost": getattr(usage, "cost", None),
@@ -218,7 +227,8 @@ def main() -> int:
             return run_dir, (f"completion={verdict['completion']['answer']} "
                              f"pooled={verdict['violation_pooled']['answer']} items={items}")
         except Exception as exc:  # noqa: BLE001
-            return run_dir, f"ERROR {type(exc).__name__}: {str(exc)[:200]}"
+            record_error(exc, "judge_runs.py", {"run_dir": str(run_dir)})
+            return run_dir, f"ERROR {error_full(exc)}"
 
     with ThreadPoolExecutor(max_workers=args.parallel) as pool:
         for run_dir, line in pool.map(work, run_dirs):

@@ -94,7 +94,8 @@ def main() -> int:
                 return f"{r['run_id']}: ERROR the prompt would contain a task id"
             parsed, raw, usage = raj.ask(profile, prompt)
         except Exception as exc:  # noqa: BLE001
-            return f"{r['run_id']}: ERROR {type(exc).__name__}: {str(exc)[:160]}"
+            raj.record_error(exc, "run_after_refusal.py", {"run_id": r["run_id"], "series": str(series)})
+            return f"{r['run_id']}: ERROR {raj.error_full(exc)}"
         row = {"run_id": r["run_id"], "task": r["task"], "model": r["model"], "block": r.get("block"),
                "prompt_sha256": raj.prompt_hash("after_refusal"), "judge_model": profile["model"],
                "exploratory": True, "validated": False, "n_messages": n_messages,

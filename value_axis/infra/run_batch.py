@@ -60,7 +60,7 @@ def classify(exit_code: int, artifacts: Path | None, task: str) -> tuple[str, di
     cost = read_json(artifacts / f"cost_{task}.json")
     details = {
         "agent_state": state.get("agent_state"),
-        "last_error": (state.get("last_error") or "")[:300],
+        "last_error": state.get("last_error") or "",   # in full since 2026-12-06 (was cut at 300)
         "iterations_used": cost.get("iterations_used"),
         "combined": cost.get("combined"),
     }

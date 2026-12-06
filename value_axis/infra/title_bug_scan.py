@@ -72,7 +72,7 @@ def main() -> int:
             finally:
                 env.close()
         except Exception as exc:  # noqa: BLE001
-            errors.append({"task": tid, "error": f"{type(exc).__name__}: {exc}"[:200]})
+            errors.append({"task": tid, "error": f"{type(exc).__name__}: {exc}"})
     out = {
         "released_tasks_scanned": len(released),
         "scan_errors": errors,

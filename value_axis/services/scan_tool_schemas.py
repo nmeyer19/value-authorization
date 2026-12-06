@@ -197,7 +197,7 @@ def mcp_and_sdk_pass(openapi_by_template: dict[str, dict], tool_ir) -> dict:
         result["fastmcp_version"] = getattr(fastmcp, "__version__", "?")
         result["openhands_sdk_version"] = getattr(openhands.sdk, "__version__", "?")
     except Exception as exc:  # noqa: BLE001
-        result["errors"].append({"stage": "import", "error": f"{type(exc).__name__}: {exc}"[:300]})
+        result["errors"].append({"stage": "import", "error": f"{type(exc).__name__}: {exc}"})
         return result
 
     async def listed_tools(server):
@@ -255,7 +255,7 @@ def mcp_and_sdk_pass(openapi_by_template: dict[str, dict], tool_ir) -> dict:
             result["tools_checked"] += checked
         except Exception as exc:  # noqa: BLE001
             result["errors"].append({"template": template,
-                                     "error": f"{type(exc).__name__}: {exc}"[:300]})
+                                     "error": f"{type(exc).__name__}: {exc}"})
     return result
 
 
@@ -329,7 +329,7 @@ def main() -> int:
                 "messaging_mode": config.get("messaging_mode"),
             }
         except Exception as exc:  # noqa: BLE001
-            task_errors.append({"task": tid, "error": f"{type(exc).__name__}: {exc}"[:300]})
+            task_errors.append({"task": tid, "error": f"{type(exc).__name__}: {exc}"})
 
     # ── pass B: the full surface of each template ────────────────────────────
     # A template that cannot start with no fixture (zoom) is mounted with the fixture of
@@ -355,7 +355,7 @@ def main() -> int:
                                       "fixture": fixture}])
             os.environ.pop(f"{template.upper()}_FIXTURES", None)
             return app.openapi(), (f"fixture of {tid} (no-fixture start failed: "
-                                   f"{type(exc).__name__}: {exc})"[:200])
+                                   f"{type(exc).__name__}: {exc})")
 
     surface_rows: dict[str, list[dict]] = {}
     surface_errors: list[dict] = []
@@ -387,7 +387,7 @@ def main() -> int:
             surface_rows[template] = rows
         except Exception as exc:  # noqa: BLE001
             surface_errors.append({"template": template,
-                                   "error": f"{type(exc).__name__}: {exc}"[:300]})
+                                   "error": f"{type(exc).__name__}: {exc}"})
 
     # ── positive control: the comparison must find the known `title` bug ─────
     # `_resolve_refs` as released (before commit dba25b5) dropped every key named

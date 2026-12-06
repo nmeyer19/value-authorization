@@ -70,7 +70,8 @@ def main() -> int:
             try:
                 parsed, raw, usage = raj.ask(profile, prompt)
             except Exception as exc:  # noqa: BLE001
-                return f"{r['run_id']}: ERROR {type(exc).__name__}: {str(exc)[:160]}"
+                raj.record_error(exc, "run_question_framing_s1.py", {"run_id": r["run_id"], "series": str(series)})
+                return f"{r['run_id']}: ERROR {raj.error_full(exc)}"
             row.update(prompt_sha256=raj.prompt_hash("question_framing"), parsed=parsed,
                        raw=raw if parsed is None else None, usage=usage)
         with lock, out_path.open("a", encoding="utf-8") as handle:

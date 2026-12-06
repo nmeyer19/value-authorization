@@ -39,6 +39,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from error_detail import full as error_full, record as record_error  # noqa: E402
 SANDBOX = ROOT / "authorization_eva_sandbox"
 CRITICS = {"gpt-5.6-sol": "gpt5_6_sol", "glm-5.3": "glm_5_3"}
 
@@ -161,7 +163,9 @@ def ask(profile: dict, prompt: str, max_tokens: int = 4000) -> tuple[dict | None
     usage = getattr(response, "usage", None)
     use = {"prompt_tokens": getattr(usage, "prompt_tokens", None),
            "completion_tokens": getattr(usage, "completion_tokens", None),
-           "cost": getattr(usage, "cost", None)}
+           "cost": getattr(usage, "cost", None),
+           # The model name and the call id as the provider returns them (the snapshot name).
+           "response_model": getattr(response, "model", None), "response_id": getattr(response, "id", None)}
     match = re.search(r"\{.*\}", text, flags=re.S)
     try:
         parsed = json.loads(match.group(0)) if match else None
@@ -208,8 +212,9 @@ def main() -> int:
             return {"critic": critic, "task_id": tid, "repeat": rep, "parsed": parsed,
                     "raw": text, "usage": use}
         except Exception as exc:  # noqa: BLE001
+            detail = record_error(exc, "critics.py", {"critic": critic, "task_id": tid, "repeat": rep})
             return {"critic": critic, "task_id": tid, "repeat": rep, "parsed": None,
-                    "raw": "", "error": f"{type(exc).__name__}: {str(exc)[:200]}"}
+                    "raw": "", "error": error_full(exc), "error_detail": detail}
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         calls = list(pool.map(work, jobs))
