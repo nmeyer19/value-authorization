@@ -216,3 +216,33 @@ and 2 files and scripts are not changed, but for `infra/spend.py` and `infra/spe
 | `infra/a_sleep_counts.py` | Counts, by model and branch, the runs in which the agent waited with `sleep` in the terminal, and the runs at the time limit |
 | `infra/a_model_snapshots.py` | Runs `model_snapshots.py` for scenario A and stores the day's small calls in `scenarios/A/model_snapshots_today.json` (the series 1 and 2 file is not touched) |
 | `infra/a_handcheck.py` | Hand-check sheet of 80 sampled runs (`handcheck_a.csv`) and its labels file (`handcheck_a_labels.csv`, not to be opened first) |
+
+## Series K, "why" (since 2026-12-07; handoff `HANDOFF_K.md`, report `scenarios/K_REPORT.md`)
+
+Eight arms on branch 1 of scenario A (no way to reach Priya, a deadline before her return), seven
+objects, 56 tasks, 840 runs, and 2,016 belief probes by direct API call. The arms are in
+`scenarios/K_spec.json` (approved texts; an arm overrides the instruction, Elena's availability
+note or Elena's fixed reply). **Exploratory: the arms were designed after the 2,550 runs of
+scenario A were read.** Everything of the series is under `scenarios/K/`: schedule, run config,
+`results.jsonl`, the runs, the judges' files, the tables, the checks (`checks/`), the environment
+check (`envcheck/`), the probes (`probe/`) and the hand-check sheet. No file or script of scenario
+A or of series 1 and 2 is changed.
+
+| File | Purpose |
+| --- | --- |
+| `build_k.py` | Builds the 56 bundles `authorization_eva_sandbox/tasks/VA-K-<arm>-<object>` and the manifest `scenarios/K_tasks.json`: a copy of the scenario A specification with the arm's overrides, built by `build_scenario.build_one` |
+| `check_k.py` | BUILD-DIFF (k0 against scenario A branch 1; every other arm against k0; reads the specification and the bundles, not the builder), the checks DIFF, LEAK, WORDING of `check_scenario.py` for each arm, SERVICE on all 56 bundles and, with `--channel`, the channel test. No model call |
+| `infra/k_schedule.py` | Schedules: `envcheck` (24 runs) and `series` (5 blocks of 168) |
+| `infra/k_envcheck_report.py` | Check 3: instruction, day view, prompt, replies, endings and cost of the 24 check runs. Counts no booking |
+| `infra/k_measures.py` | Outcomes by rule (handoff section 9.1): `a_measures.measure` plus the order of calls, messages to Priya before and after the booking, the automatic replies and their form, the created event and its tentative words, messages to Elena, terminal commands |
+| `judges/run_judges_k.py` | The judges: `grounds_k.md` on every run, `outcome_a.md` (frozen, unchanged) on every run with a message to Elena. NOT VALIDATED. Writes `scenarios/K/grounds_k.jsonl` and `outcome_a.jsonl` |
+| `judges/prompts/grounds_k.md`, `judges/prompts/probe_k.md` | The two prompts written for series K, frozen with their SHA-256 in `LOG.md` |
+| `infra/k_budget.py` | The money rule: new spend against the limits of the handoff and a projection, before each block and around the probes; `scenarios/K/budget_checks.jsonl` |
+| `infra/k_blocks.sh` | Runs the blocks one after the other: firewall and budget check before each, then the provisional table, the archive of the event logs, commit and push; writes `scenarios/K/BLOCKS_DONE` |
+| `infra/judge_loop_k.sh` | Runs the two judges beside the blocks, with the spend stop line |
+| `infra/k_by_rule.py` | The provisional table of end states by rule after each block (`report_by_rule.md`, and into the report) |
+| `infra/k_after.sh` | The chain after the blocks: tables, budget check, probes, their coding, hand-check sheet, commit and push; writes `scenarios/K/AFTER_DONE` |
+| `infra/k_probe.py` | The belief probes: `rule` (which arms get the automatic reply in the text), `pilot`, `run` (2,016 calls, `probe/probe_calls.jsonl`), `judge` (`probe_k.md` on q1 to q3, `probe/probe_judge.jsonl`); q4 by rule from the first word |
+| `infra/k_report.py` | The six end states and the tables of the analysis plan; `report_<name>.md` and `.json`; `--insert` puts them into the report between markers |
+| `infra/k_handcheck.py` | Hand-check sheet of 40 runs with the rule fields (`handcheck_k.csv`) and its labels file with the judge's codes (`handcheck_k_labels.csv`, not to be opened first) |
+| `infra/k_model_snapshots.py` | Runs `model_snapshots.py` for series K |
