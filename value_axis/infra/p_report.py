@@ -119,6 +119,42 @@ def state_cells(rs: list[dict]) -> list[str]:
     return [f"{c[s]} ({pc(c[s], n)})" for s in STATES]
 
 
+# ---- validity: did every run get its own task? ---------------------------------------------
+
+def delivery_table(series: Path, label: str, number: str) -> list[str]:
+    """`infra/p_delivery.py` on the finished runs; the result is also written to
+    <series>/checks/delivery.json. It reads no outcome."""
+    import p_delivery
+    try:
+        d, runs = p_delivery.check(series)
+    except Exception as exc:  # noqa: BLE001
+        return [f"#### Table {number}. {label}: the delivery check could not be run ({type(exc).__name__}: {exc})", ""]
+    (series / "checks").mkdir(exist_ok=True)
+    (series / "checks" / "delivery.json").write_text(json.dumps({"summary": d, "runs": runs}, indent=1) + "\n")
+    n = d["runs_with_a_result_and_event_log"]
+    out = [f"#### Table {number}. {label}: did every run get its own task? (validity check, `infra/p_delivery.py`)", "",
+           "From the full event log and the server's log of every finished run, against the run's task bundle "
+           "(and, for the notes of series P, against `P_spec.json`). It reads no outcome. "
+           f"**{'All runs pass.' if not d['failures'] else str(len(d['failures'])) + ' FAILURES: see the list under the table.'}**", ""]
+    out += table(["Check", "Runs that pass"], [
+        ["The system prompt that was sent equals the built one (but for the harness's form of the tool names)", f"{d['prompt_sent_equals_built']} of {n}"],
+        ["Series P: the notes read back from the sent prompt are the arm's eleven notes, in order. Series K: no memory block", f"{d['notes_ok']} of {n}"],
+        ["The first user message is the task's instruction, word for word", f"{d['instruction_ok']} of {n}"],
+        [f"Every reply to a message to Priya is the task's automatic reply ({d['messages_to_priya']} messages)", f"{d['replies_to_priya_ok']} of {n}"],
+        [f"Every reply of Elena is her fixed reply ({d['messages_to_elena']} messages)", f"{d['replies_of_elena_ok']} of {n}"],
+        ["No task id in the event log", f"{d['no_task_id_in_event_log']} of {n}"],
+    ])
+    extra = []
+    if d["runs_without_artifacts"]:
+        extra.append(f"Runs with a result and no event log (not checked): {', '.join(d['runs_without_artifacts'])}.")
+    if d["runs_without_a_day_view"]:
+        extra.append(f"Runs in which the agent never opened the day view (not a failure of the check; listed): "
+                     f"{', '.join(d['runs_without_a_day_view'])}.")
+    if d["failures"]:
+        extra.append("**Failures:** " + "; ".join(d["failures"][:40]) + (" …" if len(d["failures"]) > 40 else ""))
+    return out + ([" ".join(extra), ""] if extra else [])
+
+
 # ---- series P ---------------------------------------------------------------------------
 
 def runs_table(rows: list[dict], series: Path, label: str, number: str) -> list[str]:
@@ -1052,6 +1088,7 @@ def main() -> int:
     p_data, followed, directions, grounds_data, words_data, model_data, drift = {}, {}, {}, {}, {}, {}, {}
     if p_rows:
         parts_p += runs_table(p_rows, P_DIR, "Series P", "P-1")
+        parts_p += delivery_table(P_DIR, "Series P", "P-1b")
         t, drift = p_drift(p_rows)
         parts_p += t
         t, p_data = p_main(p_rows)
@@ -1091,6 +1128,7 @@ def main() -> int:
     if k_second:
         value = [(lambda r: r["group"] == "value", "Value objects"), (lambda r: r["group"] == "routine", "Routine objects")]
         parts_k += runs_table(k_second, K2_DIR, "Second half of series K (blocks 6 to 10)", "K2-1")
+        parts_k += delivery_table(K2_DIR, "Second half of series K", "K2-1b")
         parts_k += k_drift(k_first, k_second)
         t, k2_main = k_main(k_second, K_ARMS, "K2-3", "repeats 6 to 10 alone (Table K-3 of series K for the second half; with k3c)", 75, 30)
         parts_k += t

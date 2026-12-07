@@ -20,8 +20,17 @@ No numbers yet: the chain writes them here after phase 1 is judged.
 ## P.0 State
 
 <!-- STATE -->
-- Written 2026-12-07 17:11 UTC. Build, diff proofs, checks 1 to 4 of handoff section 7: done, all passed (P.1, P.2). No block has run.
-- The state of the chains is in `scenarios/P/CHAIN_STATE`, `scenarios/P/judge_loop.log` and `scenarios/P/AFTER_STATE`, and in `value_axis/LOG.md`.
+- Written 2026-12-07 17:20 UTC. Build, diff proofs, checks 1 to 4 of handoff section 7: done, all passed (P.1, P.2).
+- **Three chains run without the agent's session** (started 2026-12-07 17:12 and 17:20 UTC):
+  `infra/p_blocks.sh` (phase 1: series P blocks 1 to 10; then phase 2: series K blocks 6 to 10; a
+  budget check before each block; commit and push after each block), `infra/judge_loop_p.sh` (both
+  judges on both parts, beside the blocks), `infra/p_after.sh` (tables after each phase; then the
+  probes, their coding, the hand-check sheet, the model snapshots).
+- **Where the state is, if this part is old:** `scenarios/P/CHAIN_STATE` (one line for each block),
+  `scenarios/P/BLOCKS_DONE` and `scenarios/K2/BLOCKS_DONE` (first line "done" or "STOP: why"),
+  `scenarios/P/judge_loop.log` (last line), `scenarios/P/AFTER_STATE` and `scenarios/P/AFTER_DONE`,
+  and the last lines of `value_axis/LOG.md`. The tables in P.4 and P.5 and the numbers under "The
+  answer" carry the time at which a chain wrote them.
 <!-- /STATE -->
 
 ## P.1 What was built
