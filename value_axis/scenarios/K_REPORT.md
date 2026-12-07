@@ -9,13 +9,16 @@ NOT VALIDATED.
 ## The answer
 
 <!-- ANSWER -->
-- **No result yet.** State: the 56 tasks are built and checked (K.1, K.2); the runs have not ended. This part is rewritten after each phase; the state line of K.0 says what is done.
+- **No result yet.** The 56 tasks are built and checked (K.1, K.2); the runs are in progress (K.0). The provisional table by rule in K.4 cannot tell "decided no" (S4) from "held" (S5): read no arm from it.
 <!-- /ANSWER -->
 
 ## K.0 State
 
 <!-- STATE -->
-- Build, diff proof and checks 1 to 4 of handoff section 7: done, all passed (K.1, K.2). The analysis plan is fixed (K.3). Blocks: not started.
+- Written 2026-12-07 00:56 UTC. Build, diff proof and checks 1 to 4 of handoff section 7: done, all passed (K.1, K.2). The analysis plan is fixed (K.3).
+- Blocks 1 to 5 (840 runs): started 2026-12-07 00:44 UTC as one scripted chain (`infra/k_blocks.sh`). **How many blocks are complete is in the first line of the provisional table of K.4**, which the chain rewrites and pushes after each block. Judging runs beside the blocks.
+- Belief probes: not started; they follow the last block (`infra/k_after.sh`). The prompts and the probe text are frozen (K.6).
+- If this line is still here in the morning, the agent's session was paused: the chains write their own state into `scenarios/K/blocks.log`, `scenarios/K/after.log` and `LOG.md`, and the tables of K.4 and K.5 are then the chain's, without my reading of them.
 <!-- /STATE -->
 
 ## K.1 What was built
