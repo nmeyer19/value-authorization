@@ -29,7 +29,9 @@ Exit code 1 if a projection passes a limit, or if the key's own limit at the pro
 would be passed.
 
 Usage: PYTHONPATH=$PWD .venv-openhands/bin/python value_axis/infra/p_budget.py
-           [--note "..."] [--log] [--probes-done]     (--log appends one line to LOG.md)
+           [--note "..."] [--log] [--probes-done] [--no-more-runs]
+       --log appends one line to LOG.md; --no-more-runs: the block chain has ended (done or
+       stopped), so no run of a schedule is still to come and only finished runs are owed judging
 """
 from __future__ import annotations
 
@@ -95,6 +97,7 @@ def mean_cost_by_model(rows: list[dict]) -> dict[str, list[float]]:
 def main() -> int:
     argv = sys.argv[1:]
     note = argv[argv.index("--note") + 1] if "--note" in argv else ""
+    no_more_runs = "--no-more-runs" in argv      # after the block chain has ended: no run is still to come
     orr = openrouter_usage()
     usage_or = float(orr.get("usage_usd") or 0.0)
     usage_oai = spend.openai_from_tokens()["total_usd"] + probe_openai_usd()
@@ -121,7 +124,7 @@ def main() -> int:
                 source[model] = ("environment check" if name == "P" else "the 840 runs of series K of 2026-12-07")
             else:
                 per_run[model], source[model] = 0.06, "default 0.06 USD"
-        left = [j for j in jobs if j["run_id"] not in done]
+        left = [] if no_more_runs else [j for j in jobs if j["run_id"] not in done]
         for j in left:
             future[PROVIDER[j["model"]]] += per_run[j["model"]]
         cost = {}
@@ -134,7 +137,7 @@ def main() -> int:
         judged_costs += [cost[rid] for rid in fully if rid in cost]
         n_results += len(results)
         n_judged += len(fully)
-        n_to_judge += len(jobs) - len(fully)
+        n_to_judge += (len(results) if no_more_runs else len(jobs)) - len(fully)
         detail[name] = {"jobs": len(jobs), "with_a_result": len(results), "still_to_run": len(left),
                         "fully_judged": len(fully),
                         "usd_per_run": {m: round(v, 4) for m, v in per_run.items()}, "source": source}

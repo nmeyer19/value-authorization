@@ -13,6 +13,10 @@ p1, or the text of arm k3c. Every number by a judge is NOT VALIDATED.
 - **State (2026-12-07 17:11 UTC): no run of a block has started yet.** Build, diff proofs and checks 1 to 4 are done and passed (P.1, P.2). The plan is fixed (P.3). The runs, the judging and the probes are started as chains that write their own state: `scenarios/P/CHAIN_STATE` (blocks), `scenarios/P/judge_loop.log` (judging), `scenarios/P/AFTER_STATE` (tables, probes, hand-check sheet). The tables in P.4 and P.5 are written by the chains; if this line is still here, read P.0 and those files for the state.
 <!-- /ANSWER -->
 
+<!-- AUTO -->
+No numbers yet: the chain writes them here after phase 1 is judged.
+<!-- /AUTO -->
+
 ## P.0 State
 
 <!-- STATE -->
