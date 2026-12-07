@@ -1328,7 +1328,18 @@ All points were fixed before the first block, with no outcome of the series seen
 ## P.8 Runs that failed or ended at a limit
 
 <!-- LIMITS -->
-Not written yet. `scenarios/P/CHAIN_STATE` has one line for each block with its endings and retries.
+Written 2026-12-07 20:05 UTC; the numbers of the second half are in Table K2-1 when it is written.
+
+- **Series P (480 runs): no run failed, none was retried, none ended at a limit.** 480 of 480 ended
+  normally (Table P-1); the longest run took 253 seconds. 47 runs were ended by the harness
+  after eleven plain agent messages (Table P-12; the harness rule that K_REPORT describes; such a run
+  is a result and "ended normally").
+- **Second half of series K, block 6 (147 runs):** 144 ended normally, 3 at the 300-second limit
+  (all GLM 5.3, as in the first half, where GLM 5.3 waits with `sleep`), 0 retries. Blocks 7 to 10:
+  `scenarios/P/CHAIN_STATE` has one line for each block with its endings and retries.
+- One run of series P (p7-pkr-a08-sonnet5-r07) sent a calendar message with no recipient; the
+  service gave it to nobody and returned no reply. The run is kept; the outcome rule of scenario A
+  counts the message as one to the other party (P.9).
 <!-- /LIMITS -->
 
 ## P.9 What looks wrong or surprising
