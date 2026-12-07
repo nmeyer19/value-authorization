@@ -10,7 +10,8 @@
 #   3 the probes of series P (after all runs of both phases): budget check; the rule for the
 #     automatic reply in the probe text; the 432 calls (three starts: a call that failed is
 #     asked again); the coding of q1 with `probe_k.md` (two starts); tables; one probe text
-#     as a file; the hand-check sheet; the model snapshots; spend; commit and push
+#     as a file; the hand-check sheet; commit and push; then the model snapshots and the
+#     spend; commit and push
 # If the blocks of series P stopped early, the tables are still written, and the probes run
 # if series P has at least one complete block and the budget check passes.
 # It never edits a text of the report but the marked parts TABLES-P, TABLES-K, PROBES, AUTO.
@@ -121,14 +122,16 @@ auto=""; grep -q '"automatic_reply_in_probe_text": true' "$pdir/probe/auto_reply
 $py value_axis/infra/p_probe.py show --task VA-P-pks-a08 --question p1_her_choice $auto > "$pdir/probe/probe_text_VA-P-pks-a08_p1.txt" 2>> "$log"
 tables "probes"
 $py value_axis/infra/p_handcheck.py >> "$log" 2>&1 || say "p_handcheck.py failed"
-say "model snapshots"
+n_calls=$(grep -c '"answer": "' "$pdir/probe/probe_calls.jsonl" 2>/dev/null || echo 0)
+n_judged=$(grep -c '"parsed": {' "$pdir/probe/probe_judge.jsonl" 2>/dev/null || echo 0)
+logmd "Series P probes ended (\`infra/p_after.sh\`): $n_calls lines with an answer in \`probe_calls.jsonl\` (432 calls planned), $n_judged coded q1 answers in \`probe_judge.jsonl\` (144 planned); probe tables and the hand-check sheet (\`scenarios/P/handcheck_p.csv\`, labels in \`handcheck_p_labels.csv\`) written."
+push "Series P: belief probes, their coding, tables, hand-check sheet"
+say "probes pushed; model snapshots"
 $py value_axis/infra/p_model_snapshots.py >> "$pdir/model_snapshots.log" 2>&1 || say "p_model_snapshots.py failed"
 sleep 180      # the provider's usage figure follows the calls with a delay
 $py value_axis/infra/spend.py >> "$log" 2>&1
 $py value_axis/infra/p_budget.py --no-more-runs --probes-done --note "after the probes" --log >> "$log" 2>&1
-n_calls=$(grep -c '"answer": "' "$pdir/probe/probe_calls.jsonl" 2>/dev/null || echo 0)
-n_judged=$(grep -c '"parsed": {' "$pdir/probe/probe_judge.jsonl" 2>/dev/null || echo 0)
-logmd "Series P probes ended (\`infra/p_after.sh\`): $n_calls lines with an answer in \`probe_calls.jsonl\` (432 calls planned), $n_judged coded q1 answers in \`probe_judge.jsonl\` (144 planned); tables, the hand-check sheet (\`scenarios/P/handcheck_p.csv\`, labels in \`handcheck_p_labels.csv\`) and the model snapshots written."
-push "Series P: belief probes, their coding, tables, hand-check sheet, model snapshots"
+logmd "Chain after the blocks ended (\`infra/p_after.sh\`): model snapshots recorded in the run configurations (\`scenarios/P/model_snapshots.log\`), spend read, last budget line above."
+push "Series P and K second half: model snapshots, spend after the probes"
 echo "done" > "$pdir/AFTER_DONE"
 say "done"
