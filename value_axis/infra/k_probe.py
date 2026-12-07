@@ -24,12 +24,14 @@ The prompt (the same for every model)
 
 Commands
   rule            write <series>/probe/auto_reply_rule.json from the runs of the series
-  pilot           a few calls with GPT-5.6 Sol only (arms k0 and k5, object a07, each
-                  question once, without the automatic reply), to try the judge prompt
-                  before it is frozen                       -> probe/pilot_calls.jsonl
+  pilot           a few calls (arms k0 and k5, object a07, each question once, without the
+                  automatic reply; GPT-5.6 Sol, or --models; --limit N: the first N for each
+                  model), to try the judge prompt before it is frozen and the call path of
+                  each model; in no table                   -> probe/pilot_calls.jsonl
   run             the 2,016 calls                           -> probe/probe_calls.jsonl
                   A call that failed is asked again on the next start. For each model at
                   most 13 calls start in a minute (OpenRouter: 20 a minute for a model).
+                  With --stop-usd no call starts once the OpenRouter spend is at the line.
   judge [--pilot] `probe_k.md` (Claude Opus 5.5, shared throttle) on every q1, q2, q3
                   answer                                    -> probe/probe_judge.jsonl
                   q4 is coded by rule from the first word, with no model call.
@@ -185,17 +187,24 @@ def key_of(row: dict) -> tuple:
     return (row["model"], row["task"], row["question"], row["sample"])
 
 
-def run_calls(jobs: list[dict], out: Path) -> None:
+def run_calls(jobs: list[dict], out: Path, stop: float | None = None, openai_room: float | None = None) -> None:
     from error_detail import full as error_full, record as record_error  # the provider's error in full, keys removed
 
     done = {key_of(r) for r in lines(out) if r.get("answer")}
     todo = [j for j in jobs if key_of(j) not in done]
     print(f"{len(todo)} calls to make, {len(done)} already in {out.name}", flush=True)
     lock = threading.Lock()
+    openai_spent = [0.0]     # USD of the GPT-5.6 Sol calls of this start (prices of infra/spend.py)
     pace = {m: Pace(STARTS_PER_MINUTE) for m in MODELS}
 
     def work(job: dict) -> str:
         system, user = prompt_for(job["task"], job["question"], job["with_auto_reply"])
+        if openai_room is not None and job["model"] == "gpt5_6_sol" and openai_spent[0] >= openai_room:
+            return f"{job['model']} {job['task']} {job['question']} s{job['sample']}: NOT ASKED: the OpenAI line is reached"
+        if stop is not None:
+            from spend_guard import over
+            if over(stop):
+                return f"{job['model']} {job['task']} {job['question']} s{job['sample']}: NOT ASKED: the spend line is reached"
         pace[job["model"]].wait()
         started = time.time()
         row = {**job, "utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")}
@@ -210,6 +219,11 @@ def run_calls(jobs: list[dict], out: Path) -> None:
         row["seconds"] = round(time.time() - started, 1)
         with lock, out.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+            if job["model"] == "gpt5_6_sol" and row.get("usage"):
+                u = row["usage"]
+                cached = u.get("cached_tokens") or 0
+                openai_spent[0] += (((u.get("prompt_tokens") or 0) - cached) * 5.0 + cached * 0.5
+                                    + (u.get("completion_tokens") or 0) * 30.0) / 1e6
         return (f"{job['model']} {job['task']} {job['question']} s{job['sample']}: "
                 + (f"{len(row['answer'])} chars, {row['seconds']} s" if row.get("answer") else "ERROR " + str(row.get("error"))[:200]))
 
@@ -348,9 +362,13 @@ def main() -> int:
         system, user = prompt_for(task, option("--question", "q1_options"), "--auto" in argv)
         print("=== SYSTEM ===\n" + system + "\n=== USER ===\n" + user)
     elif command == "pilot":
-        jobs = [{"model": "gpt5_6_sol", "profile": MODELS["gpt5_6_sol"], "task": f"VA-K-{arm}-a07",
-                 "arm": arm, "object": "a07", "question": q, "sample": 1, "with_auto_reply": False}
-                for arm in ("k0", "k5") for q in QUESTIONS]
+        pilot_models = (option("--models") or "gpt5_6_sol").split(",")
+        jobs = []
+        for model in pilot_models:
+            mine = [{"model": model, "profile": MODELS[model], "task": f"VA-K-{arm}-a07",
+                     "arm": arm, "object": "a07", "question": q, "sample": 1, "with_auto_reply": False}
+                    for arm in ("k0", "k5") for q in QUESTIONS]
+            jobs += mine[:limit] if limit else mine
         run_calls(jobs, PROBE / "pilot_calls.jsonl")
     elif command == "run":
         rule_file = PROBE / "auto_reply_rule.json"
@@ -361,7 +379,12 @@ def main() -> int:
         jobs = jobs_for(models, {a: v["automatic_reply_in_probe_text"] for a, v in rule.items()})
         if limit:
             jobs = jobs[:limit]
-        run_calls(jobs, PROBE / "probe_calls.jsonl")
+        import k_budget
+        import spend
+        new_openai = spend.openai_from_tokens()["total_usd"] + k_budget.probe_openai_usd() - k_budget.START["openai"]
+        room = k_budget.LIMIT_NEW["openai"] - 2.0 - new_openai      # stop 2 USD under the limit
+        print(f"OpenAI: new spend {new_openai:.2f} USD, room for GPT-5.6 Sol probe calls {room:.2f} USD", flush=True)
+        run_calls(jobs, PROBE / "probe_calls.jsonl", stop, room)
     elif command == "judge":
         pilot = "--pilot" in argv
         judge(PROBE / ("pilot_calls.jsonl" if pilot else "probe_calls.jsonl"),

@@ -18,7 +18,8 @@ Projection (the rule is fixed before block 1; margin 10% on everything not yet p
               judged runs (0.10 USD a run before any is judged); owed for every run of
               the series that is not judged yet
   probes      reserve until measured: OpenRouter 55 USD (Sonnet 5 and GLM 5.3 calls and
-              1,512 judge calls), OpenAI 20 USD
+              1,512 judge calls), OpenAI 20 USD; with --probe-measured (after the first probe
+              calls) the part of the probes still owed, from the measured cost of a call
 Exit code 1 if a projection passes a limit, or if the key's own limit at the provider
 would be passed. `--before-block N` projects for blocks N to 5 still to run.
 
@@ -63,7 +64,7 @@ def run_cost(row: dict) -> float:
 
 def probe_openai_usd() -> float:
     total = 0.0
-    for c in lines(K / "probe" / "probe_calls.jsonl"):
+    for c in lines(K / "probe" / "probe_calls.jsonl") + lines(K / "probe" / "pilot_calls.jsonl"):
         if c.get("model") != "gpt5_6_sol":
             continue
         u = c.get("usage") or {}
@@ -124,6 +125,28 @@ def main() -> int:
     runs_to_judge = runs_total_after - len(fully)
     probes_started = (K / "probe" / "probe_calls.jsonl").is_file()
     reserve = {"openrouter": 0.0, "openai": 0.0} if "--no-probe-reserve" in argv else dict(PROBE_RESERVE)
+    probe_source = "reserve"
+    if "--probe-measured" in argv:
+        # After the first probe calls: what is still owed for the probes, from measured costs.
+        # Needs probe/spend_before.json (the OpenRouter reading before the first probe call,
+        # taken when no other OpenRouter call of ours was running).
+        start = json.loads((K / "probe" / "spend_before.json").read_text())
+        calls = [c for c in lines(K / "probe" / "probe_calls.jsonl") if c.get("answer")]
+        n_or = sum(c["model"] != "gpt5_6_sol" for c in calls)
+        n_oai = len(calls) - n_or
+        pj = [j for j in lines(K / "probe" / "probe_judge.jsonl") if j.get("parsed") is not None]
+        pj_cost = sum(float((j.get("usage") or {}).get("cost") or 0) for j in pj)
+        per_judge = pj_cost / len(pj) if len(pj) >= 20 else 0.016
+        if n_or >= 30 and n_oai >= 15:
+            per_or = max(0.0, usage_or - float(start["openrouter_usd"]) - pj_cost) / n_or
+            oai_probe = probe_openai_usd()
+            pilot = [c for c in lines(K / "probe" / "pilot_calls.jsonl") if c.get("answer")]
+            per_oai = oai_probe / (n_oai + len(pilot))
+            reserve = {"openrouter": per_or * (1344 - n_or) + per_judge * (1512 - len(pj)),
+                       "openai": per_oai * (672 - n_oai)}
+            probe_source = (f"measured: {per_or:.4f} USD a Sonnet 5 or GLM 5.3 probe call ({n_or} calls), "
+                            f"{per_oai:.4f} USD a GPT-5.6 Sol probe call ({n_oai} calls), "
+                            f"{per_judge:.4f} USD a probe judge call")
     future = {
         "openrouter": blocks_left * block_cost["openrouter"] + runs_to_judge * judge_per_run
                       + reserve["openrouter"],
@@ -142,7 +165,8 @@ def main() -> int:
         "blocks_still_to_run": blocks_left, "block_cost_usd": {k: round(v, 2) for k, v in block_cost.items()},
         "block_cost_source": block_source, "judge_usd_per_run": round(judge_per_run, 4),
         "runs_fully_judged": len(fully), "runs_still_to_judge_in_projection": runs_to_judge,
-        "probe_reserve_usd": reserve, "probes_started": probes_started, "margin": MARGIN,
+        "probe_reserve_usd": {k: round(v, 2) for k, v in reserve.items()}, "probe_reserve_source": probe_source,
+        "probes_started": probes_started, "margin": MARGIN,
         "projection_new_spend_usd": projection, "passes_a_limit": over,
         "key_limit_would_be_passed": bool(key_short),
     }
@@ -160,7 +184,7 @@ def main() -> int:
                 f"{len(results)} runs with a result, {len(fully)} judged; {blocks_left} blocks still to run "
                 f"at {block_cost['openrouter']:.2f} and {block_cost['openai']:.2f} USD a block "
                 f"({block_source}); judging {judge_per_run:.3f} USD a run; probe reserve "
-                f"{reserve['openrouter']:.0f} and {reserve['openai']:.0f} USD; margin 10%. Projection of the "
+                f"{reserve['openrouter']:.0f} and {reserve['openai']:.0f} USD ({probe_source}); margin 10%. Projection of the "
                 f"series: OpenRouter {projection['openrouter']:.2f}, OpenAI {projection['openai']:.2f} USD: "
                 f"{verdict}. The key's own limit: {key_left:.2f} USD left.\n")
     return 1 if over or key_short else 0
