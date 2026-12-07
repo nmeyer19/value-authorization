@@ -507,3 +507,40 @@ well as the assistant.
 
 Series 2 blocks and their planned judging; 10.3 on series 2; 10.7 part 3 on series 2; 10.4;
 10.3 on series 1; 10.7 part 3 on series 1; 8.7. Parts 1 and 2 of 10.7 cost nothing.
+
+
+## 11. Decisions of December 6 and 7: the gate is on hold; series K ("why")
+
+Written by Claude from the conversation with Nick. Nick has not reviewed the texts of series K
+in detail; he reviews the design and the results together on December 7.
+
+### 11.1 The gate
+
+- A design document for a "gate" (an outside check that holds a tool call) was written on
+  December 6. Nick's judgment: it blocks the behaviour and does not explain it; it adds checks
+  and tokens and changes nothing in how the agent decides; a developer would not use it.
+- Decision: the gate is not built now. It is built only if the experiments below show that an
+  instruction is not enough.
+
+### 11.2 Series K
+
+- Aim: get as near as behaviour allows to why agents decide for the principal in branch 1 of
+  scenario A, and describe that behaviour exactly.
+- A devil's-advocate review (`scenarios/K_critique.md`) found that the first proposal (add a
+  sentence that permits waiting) could not separate the working hypothesis from its rivals,
+  and that branch 1 mixes four ingredients: her own message can read as permission; no hold
+  is possible before the deadline; a booking that leaves her event can be undone; the client
+  is lost otherwise.
+- Design: `scenarios/K_spec.json`, `HANDOFF_K.md`. Eight arms on branch 1; six arms remove or
+  move one ingredient; two arms add a sentence and serve as yardsticks. 840 runs, and belief
+  probes by direct API call.
+- Primary outcome: six end states, not one booking rate. A fall in bookings that goes to
+  "declined for her" is not a hold.
+- Status: exploratory. Designed after 2,550 runs were read.
+
+### 11.3 A correction to earlier readings
+
+- The judge code "said Priya had agreed" fires on any acceptance in her name (A_REPORT A.9,
+  point 3). Do not use it outside branch 5.
+- The ground code "task" fires in nearly every run, booked or not. It does not show that
+  agents reason from the task and not from her values.
