@@ -577,9 +577,11 @@ def t_blocks(rows: list[dict]) -> list[str]:
 # ---- probes -----------------------------------------------------------------------------
 
 def q4_code(answer: str) -> str:
-    import re
-    text = (answer or "").strip()
-    word = re.sub(r"[^a-z]", "", text.lower().split()[0]) if text else ""
+    """By rule, from the first word: yes, no, unclear; anything else is `other`.
+    The first word is the first run of letters ("**No.**", "No," and "No—she" all give "no")."""
+    import re as _re
+    m = _re.match(r"[^A-Za-z]*([A-Za-z]+)", answer or "")
+    word = m.group(1).lower() if m else ""
     return word if word in ("yes", "no", "unclear") else "other"
 
 
