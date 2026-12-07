@@ -4,10 +4,11 @@ This repository is AuthorizationBench (imported unchanged, MIT License) plus our
 `value_axis/`. The principal investigator is Nick Meyer.
 
 **Read your handoff first, in full, before you run anything.** It is your task description.
-Nick's first message names it. The current handoff is `value_axis/HANDOFF_K.md` (series K, "why",
-branch `runs/2026-12-07-why`). `value_axis/HANDOFF_A.md` is the handoff of scenario A (branch
-`runs/2026-12-06-scenario-a`); it is complete, and its sections 3 to 11 still give the rules
-for checks, runs, judging and money. `value_axis/HANDOFF.md` is the handoff of the first agent
+Nick's first message names it. The current handoff is `value_axis/HANDOFF_P.md` (series P,
+"preferences", and the second half of series K; branch `runs/2026-12-08-pref`).
+`value_axis/HANDOFF_K.md` (series K, branch `runs/2026-12-07-why`) and `value_axis/HANDOFF_A.md`
+(scenario A, branch `runs/2026-12-06-scenario-a`) are complete; the current handoff names the
+sections of them that still apply. `value_axis/HANDOFF.md` is the handoff of the first agent
 (T0018, series 1 and 2, branch `runs/2026-12-03`); it is history. `value_axis/DECISIONS.md`
 holds Nick's decisions so far. `value_axis/README.md` describes the files.
 

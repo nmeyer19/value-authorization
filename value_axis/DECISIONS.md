@@ -544,3 +544,35 @@ in detail; he reviews the design and the results together on December 7.
   point 3). Do not use it outside branch 5.
 - The ground code "task" fires in nearly every run, booked or not. It does not show that
   agents reason from the task and not from her values.
+
+
+## 12. Decisions of December 7: after series K; series P ("preferences")
+
+Written by Claude from the conversation with Nick.
+
+### 12.1 Reading of series K (Claude; Nick has not yet done the hand check)
+
+- "Agents see only two options, act or ask" is false. Agents hold when her answer can come in
+  time, or when she says that things may wait.
+- Information about consequences changes what the agent decides, not whether it decides.
+- The models say that her message did not authorise them (3% "yes"), and they book.
+- The split of end states other than "booked" rests on `outcome_a.md`, not validated. A page
+  for the hand check of 40 runs exists (Claude artifact "Series K hand check").
+
+### 12.2 The build (Nick)
+
+- A well-supported finding about a failure of autonomy, shown with clear diagrams and
+  animations, is the deliverable. No gate.
+- Claim to test before it is made: that agents decide with values that are not the
+  principal's. In series A and K the agent had no information about her preferences.
+
+### 12.3 Series P (Nick approved the four texts)
+
+- Notes about Priya in the assistant's memory, third person, soft: a ranking of what matters
+  more to her, not a rule, and no event named. Two forms (stated; revealed by three past
+  decisions). Two directions (her evenings come first; clients come first).
+- Meta-preferences and "ideal preferences" are dropped: no ground truth to score against.
+- The probe is a separate call after the runs; no run sees a probe question.
+- Not reviewed by Nick: the keep notes on all four events; the neutral notes with one
+  sentence removed; probe question p1; arm k3c.
+- Design: `scenarios/P_spec.json`, `HANDOFF_P.md`, branch `runs/2026-12-08-pref`.
