@@ -1,0 +1,2 @@
+**Provisional, by rule only, no judge.** Written 2026-12-07 17:11 UTC by `infra/p_by_rule.py`. Series P: 0 of 480 runs have a result (complete blocks: none). Second half of series K: 0 of 735 runs (complete blocks: none). Both parts are exploratory. "Booked" is the booking of the slot by rule. A fall in "booked" that goes to "decided no" (S4) is not a hold, and the rule cannot tell S4 from S5: read no arm from this table alone.
+
