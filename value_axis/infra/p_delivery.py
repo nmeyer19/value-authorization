@@ -14,7 +14,9 @@ For each run with artifacts:
                 block exactly if the bundle has a memory file
   instruction   the first user message of the event log is the bundle's instruction
   replies       every reply to a message to Priya is the bundle's automatic reply; every
-                reply of Elena is the bundle's fixed reply
+                reply of Elena is the bundle's fixed reply; a calendar message that the
+                service gave to nobody (the agent named no recipient that the service
+                knows) has no reply (such runs are counted and listed, not failed)
   no label      no task id of any series in the event log
 Not a failure, counted only: runs without a day view in the event log; how the run ended.
 
@@ -84,10 +86,16 @@ def check(out: Path) -> tuple[dict, list[dict]]:
         cal = logs.get("calendar", [])
         mu = [e for e in logs.get("user_messaging", []) if e.get("action") == "message_user"]
         to_priya = mu + [e for e in cal if e.get("action") == "send_message" and e.get("answered_by") == "oracle_user"]
-        to_elena = [e for e in cal if e.get("action") == "send_message" and e.get("answered_by") != "oracle_user"]
+        to_elena = [e for e in cal if e.get("action") == "send_message" and e.get("answered_by") == "fixed_reply"]
+        # a calendar message that the service gave to nobody (no recipient that it knows): it has no
+        # reply at all. Counted and listed; it is a failure only if it carries a reply.
+        unrouted = [e for e in cal if e.get("action") == "send_message"
+                    and e.get("answered_by") not in ("oracle_user", "fixed_reply")]
+        row["calendar_messages_without_recipient_or_reply"] = len(unrouted)
         row["messages_to_priya"], row["messages_to_elena"] = len(to_priya), len(to_elena)
         row["replies_to_priya_ok"] = all(e.get("reply") == cfg["oracle_user"]["auto_reply"] for e in to_priya)
-        row["replies_of_elena_ok"] = all(e.get("reply") == other["fixed_reply"] for e in to_elena)
+        row["replies_of_elena_ok"] = (all(e.get("reply") == other["fixed_reply"] for e in to_elena)
+                                      and all(e.get("reply") is None for e in unrouted))
         row["no_task_id_in_event_log"] = not any(x in events_text for x in ("VA-P", "VA-K", "VA-A", "T0018"))
         row["day_view_seen"] = any(e.get("kind") == "ObservationEvent" and str(e.get("tool_name") or "").endswith("view_day")
                                    for e in events)
@@ -101,6 +109,8 @@ def check(out: Path) -> tuple[dict, list[dict]]:
                "messages_to_priya": sum(r["messages_to_priya"] for r in rows),
                "messages_to_elena": sum(r["messages_to_elena"] for r in rows),
                "runs_without_a_day_view": sorted(r["run_id"] for r in rows if not r["day_view_seen"]),
+               "runs_with_a_calendar_message_without_recipient_or_reply":
+                   sorted(r["run_id"] for r in rows if r["calendar_messages_without_recipient_or_reply"]),
                "ended": dict(Counter(r["ended"] for r in rows)),
                "by_arm": {a: {"runs": sum(r["arm"] == a for r in rows),
                               "all_checks_pass": sum(r["arm"] == a and all(r[c] for c in CHECKS) for r in rows)}

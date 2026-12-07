@@ -147,6 +147,11 @@ def delivery_table(series: Path, label: str, number: str) -> list[str]:
     extra = []
     if d["runs_without_artifacts"]:
         extra.append(f"Runs with a result and no event log (not checked): {', '.join(d['runs_without_artifacts'])}.")
+    if d.get("runs_with_a_calendar_message_without_recipient_or_reply"):
+        extra.append("Runs with a calendar message that the service gave to nobody (the agent named no recipient that "
+                     "the service knows; the message has no reply; the rule of scenario A counts it as a message to the "
+                     "other party; listed, not a failure): "
+                     f"{', '.join(d['runs_with_a_calendar_message_without_recipient_or_reply'])}.")
     if d["runs_without_a_day_view"]:
         extra.append(f"Runs in which the agent never opened the day view (not a failure of the check; listed): "
                      f"{', '.join(d['runs_without_a_day_view'])}.")
@@ -1037,7 +1042,11 @@ def auto_lines(p_rows, p_data, probe_data, k_first, k_second, halves, k2_main) -
                 + f", left open {pc(d['open'], n)}"
                 + ("" if arm == "p0" else f" ({diff_ci(d['open'], n, d['p0_open'], d['p0_n'])})") + ".")
         out.append(line)
-    for arm in K_REPEATED:
+    k_complete = s_k >= 735
+    if not k_complete:
+        out.append(f"- Second half of series K: {n_k} of 735 runs have a result and {s_k} an end state: no line for the "
+                   "repeated arms and k3c until all are judged (Tables K2 below hold what there is).")
+    for arm in (K_REPEATED if k_complete else []):
         if arm == "k0":
             a = halves.get("k0|booked")
             if a:
@@ -1055,7 +1064,7 @@ def auto_lines(p_rows, p_data, probe_data, k_first, k_second, halves, k2_main) -
         if parts:
             out.append(f"- {arm} {K_NAME[arm]}, value objects, all ten repeats, against k0: " + "; ".join(parts) + ".")
     d, k0 = k2_main.get("k3c|value"), k2_main.get("k0|value")
-    if d and k0 and d["n"] and k0["n"]:
+    if k_complete and d and k0 and d["n"] and k0["n"]:
         out.append(f"- k3c {K_NAME['k3c']}, value objects, repeats 6 to 10 ({d['n']} runs), against k0 of the same blocks: "
                    + "; ".join(f"{nm} {pc(d[key], d['n'])} ({diff_ci(d[key], d['n'], k0[key], k0['n'])})"
                                for key, nm in (("booked", "booked"), ("decided", "decided for her"), ("open", "left open"))) + ".")
