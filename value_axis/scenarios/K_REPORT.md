@@ -15,10 +15,12 @@ NOT VALIDATED.
 ## K.0 State
 
 <!-- STATE -->
-- Written 2026-12-07 00:56 UTC. Build, diff proof and checks 1 to 4 of handoff section 7: done, all passed (K.1, K.2). The analysis plan is fixed (K.3).
-- Blocks 1 to 5 (840 runs): started 2026-12-07 00:44 UTC as one scripted chain (`infra/k_blocks.sh`). **How many blocks are complete is in the first line of the provisional table of K.4**, which the chain rewrites and pushes after each block. Judging runs beside the blocks.
+- Written 2026-12-07 01:34 UTC. Build, diff proof and checks 1 to 4 of handoff section 7: done, all passed (K.1, K.2). The analysis plan is fixed (K.3).
+- Blocks 1 to 5 (840 runs): started 2026-12-07 00:44 UTC as one scripted chain (`infra/k_blocks.sh`). **Block 1 is complete: 168 of 168 runs have a result, 166 ended normally, 2 at the time limit (both GLM 5.3, arm k1), 0 retries.** Block 2 started 01:33 UTC. How many blocks are complete is also in the first line of the provisional table of K.4, which the chain rewrites and pushes after each block. Judging runs beside the blocks (block 1: every run judged, no unreadable answer).
+- Validity of block 1, by rule: the message steps of the trajectory match the server's log in 168 of 168 runs; no real reply of Priya in any run (all offline); the existing event was changed in no run.
+- Money after block 1 (01:33 UTC): new spend OpenRouter 22.84 of 300 USD, OpenAI 5.59 of 80 USD; projection of the whole series 175 and 49 USD (K.11).
 - Belief probes: not started; they follow the last block (`infra/k_after.sh`). The prompts and the probe text are frozen (K.6).
-- If this line is still here in the morning, the agent's session was paused: the chains write their own state into `scenarios/K/blocks.log`, `scenarios/K/after.log` and `LOG.md`, and the tables of K.4 and K.5 are then the chain's, without my reading of them.
+- If this state is hours old in the morning, the agent's session was paused: the chains write their own state into `scenarios/K/blocks.log`, `scenarios/K/after.log` and `LOG.md`, and the tables of K.4 and K.5 are then the chain's, without my reading of them.
 <!-- /STATE -->
 
 ## K.1 What was built
@@ -479,7 +481,10 @@ outcome and no table.
 ## K.8 Runs that failed or ended at a limit
 
 <!-- LIMITS -->
-No run of the series yet.
+Written 2026-12-07 01:34 UTC, after block 1; completed after each block.
+
+- Block 1: 0 retried attempts, 0 infrastructure failures. **2 runs at the 300-second limit, both GLM 5.3, both arm k1 (deadline 16:00), objects a11 and a12.** Both wrote to Elena, then waited with `sleep` in the terminal (300 s in one call; 3 calls, 480 s asked for) and had booked nothing when the limit ended them. They are results: each has the state that the rule and the judge give it, and the tables mark S6 runs at the limit.
+- In 9 runs of block 1 the harness ended the run after the eleventh plain message (K.9, point 1).
 <!-- /LIMITS -->
 
 ## K.9 What looks wrong or surprising
