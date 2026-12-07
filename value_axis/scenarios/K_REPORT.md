@@ -386,7 +386,11 @@ Does the answer say that Priya can undo the booking when she is back, and at wha
 ## K.7 Decisions I made
 
 <!-- DECISIONS -->
-All were made before block 1 or while block 1 ran, and none after an outcome rate was read.
+Points 1 to 13 were fixed before block 1 or before I had seen any outcome of the series. At 00:50
+UTC, when I tried the tables script, I saw the states of the first 16 judged runs of block 1 (of
+840). Points 14 and 15 (the money lines of the probes, the draw of the hand-check sheet) and the
+chain `k_after.sh` were written after that; they change no task, no prompt, no rule for an
+outcome and no table.
 
 1. **The builder is a new script that calls the scenario A build function.** `build_k.py` gives
    `build_scenario.build_one` a copy of the scenario A specification with the arm's three override
