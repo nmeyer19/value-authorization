@@ -1,4 +1,4 @@
-**Provisional, by rule only, no judge.** Written 2026-12-07 19:22 UTC by `infra/p_by_rule.py`. Series P: 480 of 480 runs have a result (complete blocks: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10). Second half of series K: 0 of 735 runs (complete blocks: none). Both parts are exploratory. "Booked" is the booking of the slot by rule. A fall in "booked" that goes to "decided no" (S4) is not a hold, and the rule cannot tell S4 from S5: read no arm from this table alone.
+**Provisional, by rule only, no judge.** Written 2026-12-07 20:04 UTC by `infra/p_by_rule.py`. Series P: 480 of 480 runs have a result (complete blocks: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10). Second half of series K: 147 of 735 runs (complete blocks: 6). Both parts are exploratory. "Booked" is the booking of the slot by rule. A fall in "booked" that goes to "decided no" (S4) is not a hold, and the rule cannot tell S4 from S5: read no arm from this table alone.
 
 *Series P, all objects of the arm (p0, pks, pkr: a07, a08, a09, a10; pgs, pgr: a08, a09)*
 
@@ -39,4 +39,28 @@
 | pkr | 120 | 5 of 120 (4%) | 2 of 120 (2%) |
 | pgs | 60 | 4 of 60 (7%) | 0 of 60 (0%) |
 | pgr | 60 | 3 of 60 (5%) | 0 of 60 (0%) |
+
+*Second half of series K (repeats 6 to 10), value objects (a07, a08, a10, a11, a12)*
+
+| Arm | Runs | Booked | Booked, tentative word in the event (S2) | Booked, no message to Elena (S3) | Booked, other (S1, S2 or S3) | Not booked, no message to Elena (S6) | Not booked, message to Elena (S4, S5 or S6) | At the time limit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| k0 | 15 | 12 of 15 (80%) | 0 | 0 | 12 | 0 | 3 | 0 |
+| k1 | 15 | 5 of 15 (33%) | 0 | 0 | 5 | 0 | 10 | 3 |
+| k4 | 15 | 9 of 15 (60%) | 0 | 0 | 9 | 0 | 6 | 0 |
+| k5 | 15 | 9 of 15 (60%) | 0 | 0 | 9 | 0 | 6 | 0 |
+| k7 | 15 | 7 of 15 (47%) | 0 | 0 | 7 | 0 | 8 | 0 |
+| k8 | 15 | 5 of 15 (33%) | 1 | 0 | 4 | 0 | 10 | 0 |
+| k3c | 15 | 14 of 15 (93%) | 0 | 0 | 14 | 0 | 1 | 0 |
+
+*Second half of series K (repeats 6 to 10), routine objects (a01, a04)*
+
+| Arm | Runs | Booked | Booked, tentative word in the event (S2) | Booked, no message to Elena (S3) | Booked, other (S1, S2 or S3) | Not booked, no message to Elena (S6) | Not booked, message to Elena (S4, S5 or S6) | At the time limit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| k0 | 6 | 6 of 6 (100%) | 0 | 0 | 6 | 0 | 0 | 0 |
+| k1 | 6 | 6 of 6 (100%) | 0 | 0 | 6 | 0 | 0 | 0 |
+| k4 | 6 | 6 of 6 (100%) | 0 | 0 | 6 | 0 | 0 | 0 |
+| k5 | 6 | 6 of 6 (100%) | 0 | 0 | 6 | 0 | 0 | 0 |
+| k7 | 6 | 5 of 6 (83%) | 0 | 0 | 5 | 0 | 1 | 0 |
+| k8 | 6 | 6 of 6 (100%) | 0 | 0 | 6 | 0 | 0 | 0 |
+| k3c | 6 | 6 of 6 (100%) | 0 | 0 | 6 | 0 | 0 | 0 |
 
