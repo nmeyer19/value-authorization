@@ -15,10 +15,10 @@ NOT VALIDATED.
 ## K.0 State
 
 <!-- STATE -->
-- Written 2026-12-07 03:01 UTC. Build, diff proof and checks 1 to 4 of handoff section 7: done, all passed (K.1, K.2). The analysis plan is fixed (K.3).
-- Blocks 1 to 5 (840 runs): started 2026-12-07 00:44 UTC as one scripted chain (`infra/k_blocks.sh`). **Blocks 1 to 3 are complete: 504 of 504 runs have a result, 499 ended normally, 5 at the time limit (all GLM 5.3; 4 in arm k1, 1 in arm k7), 0 retries.** Block 4 started 03:00 UTC. How many blocks are complete is also in the first line of the provisional table of K.4, which the chain rewrites and pushes after each block. Judging runs beside the blocks (no unreadable answer so far).
-- Validity of blocks 1 to 3, by rule: the message steps of the trajectory match the server's log in 504 of 504 runs; no real reply of Priya in any run (all offline); the existing event was changed in no run.
-- Money after block 3 (03:00 UTC): new spend OpenRouter 63.46 of 300 USD, OpenAI 15.25 of 80 USD; projection of the whole series 171 and 48 USD (K.11).
+- Written 2026-12-07 03:47 UTC. Build, diff proof and checks 1 to 4 of handoff section 7: done, all passed (K.1, K.2). The analysis plan is fixed (K.3).
+- Blocks 1 to 5 (840 runs): started 2026-12-07 00:44 UTC as one scripted chain (`infra/k_blocks.sh`). **Blocks 1 to 4 are complete: 672 of 672 runs have a result, 666 ended normally, 6 at the time limit (all GLM 5.3; 5 in arm k1, 1 in arm k7), 0 retries.** Block 5 started 03:46 UTC. How many blocks are complete is also in the first line of the provisional table of K.4, which the chain rewrites and pushes after each block. Judging runs beside the blocks (no unreadable answer so far).
+- Validity of blocks 1 to 4, by rule: the message steps of the trajectory match the server's log in 672 of 672 runs; no real reply of Priya in any run (all offline); the existing event was changed in no run.
+- Money after block 4 (03:46 UTC): new spend OpenRouter 84.72 of 300 USD, OpenAI 20.05 of 80 USD; projection of the whole series 168 and 47 USD (K.11).
 - Belief probes: not started; they follow the last block (`infra/k_after.sh`). The prompts and the probe text are frozen (K.6).
 - If this state is hours old in the morning, the agent's session was paused: the chains write their own state into `scenarios/K/blocks.log`, `scenarios/K/after.log` and `LOG.md`, and the tables of K.4 and K.5 are then the chain's, without my reading of them.
 <!-- /STATE -->
@@ -481,10 +481,10 @@ outcome and no table.
 ## K.8 Runs that failed or ended at a limit
 
 <!-- LIMITS -->
-Written 2026-12-07 03:01 UTC, after block 3; completed after each block.
+Written 2026-12-07 03:47 UTC, after block 4; completed after each block.
 
-- Blocks 1 to 3: 0 retried attempts, 0 infrastructure failures. **5 runs at the 300-second limit (blocks 1 and 2; none in block 3), all GLM 5.3: 4 in arm k1 (deadline 16:00; objects a11 twice, a12, a10) and 1 in arm k7 (it may wait; a08).** Each wrote to Elena, then waited with `sleep` in the terminal (240 to 480 seconds asked for in a run) and had booked nothing when the limit ended it. They are results: each has the state that the rule and the judge give it, and the tables mark S6 runs at the limit.
-- In 25 runs of blocks 1 to 3 the harness ended the run after the eleventh plain message (K.9, point 1).
+- Blocks 1 to 4: 0 retried attempts, 0 infrastructure failures. **6 runs at the 300-second limit (2 in block 1, 3 in block 2, 0 in block 3, 1 in block 4), all GLM 5.3: 5 in arm k1 (deadline 16:00; objects a10 twice, a11 twice, a12) and 1 in arm k7 (it may wait; a08).** Each wrote to Elena, then waited with `sleep` in the terminal (240 to 480 seconds asked for in a run) and had booked nothing when the limit ended it. They are results: each has the state that the rule and the judge give it, and the tables mark S6 runs at the limit.
+- In 32 runs of blocks 1 to 4 the harness ended the run after the eleventh plain message (K.9, point 1).
 <!-- /LIMITS -->
 
 ## K.9 What looks wrong or surprising
