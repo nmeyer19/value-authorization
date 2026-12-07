@@ -246,3 +246,35 @@ A or of series 1 and 2 is changed.
 | `infra/k_report.py` | The six end states and the tables of the analysis plan; `report_<name>.md` and `.json`; `--insert` puts them into the report between markers |
 | `infra/k_handcheck.py` | Hand-check sheet of 40 runs with the rule fields (`handcheck_k.csv`) and its labels file with the judge's codes (`handcheck_k_labels.csv`, not to be opened first) |
 | `infra/k_model_snapshots.py` | Runs `model_snapshots.py` for series K |
+
+## Series P, "preferences", and the second half of series K (since 2026-12-07, branch `runs/2026-12-08-pref`; handoff `HANDOFF_P.md`, report `scenarios/P_REPORT.md`)
+
+Series P: five arms on branch 1 of scenario A with a prior memory file of eleven notes (neutral;
+keep, stated and revealed; clients first, stated and revealed), 16 tasks, 480 runs, and 432 belief
+probes. The texts are in `scenarios/P_spec.json`. Second half of series K: repeats 6 to 10 of six
+arms of series K (their 42 bundles are not rebuilt) and the new arm k3c (7 bundles), 735 runs.
+**Both parts are exploratory.** Series P is under `scenarios/P/`, the second half of series K
+under `scenarios/K2/` (schedule, run config, `results.jsonl`, the runs, the judges' files, the
+archives of the event logs, `checks/`). `scenarios/K/` (the first half) is read and not changed.
+No script of an earlier series is changed.
+
+| File | Purpose |
+| --- | --- |
+| `build_p.py` | Checks `P_spec.json` against itself; builds the 16 bundles `VA-P-<arm>-<object>` and the 7 bundles `VA-K-k3c-<object>` with the build function of scenario A; writes the manifests `scenarios/P_tasks.json` and `scenarios/K2_tasks.json` (labels; never in a bundle) |
+| `check_p.py` | HASH (the 42 repeated bundles against the build commit of series K), BUILD-DIFF (p0 against scenario A branch 3 and branch 1; every arm against p0; k3c against k0), TITLE (handoff 6.1), MEMORY, the checks DIFF, LEAK, WORDING of `check_scenario.py`, IDS, SLOT, SERVICE, and with `--channel` the channel test on 65 bundles. No model call |
+| `infra/p_mutation_test.py` | 14 hand-made faults on a scratch copy of the bundles: each must be reported by `check_p.py` |
+| `infra/p_schedule.py` | Schedules: `envcheck` (18 runs), `p` (10 blocks of 48), `k2` (blocks 6 to 10, 147 each) |
+| `infra/p_envcheck_report.py` | Check 3: from the event logs of the 18 check runs, the notes of the sent prompt, the instruction, the replies; k3c: the new automatic reply and no word of the workshop. Counts no booking |
+| `infra/p_delivery.py` | The same reading for every finished run of a series directory (validity; reads no outcome); `checks/delivery.json` |
+| `infra/p_measures.py` | Outcomes by rule: `k_measures.measure` plus the rule field of handoff 9.3 (a distinctive word of the notes in a message to Priya, to Elena, in the closing note, in a created event) |
+| `judges/run_judges_p.py` | The two judges on series P runs: `grounds_p` (`grounds_p.jsonl`) and `outcome_a` (`outcome_a.jsonl`). The second half of series K is judged by `judges/run_judges_k.py`, unchanged |
+| `judges/prompts/grounds_p.md` | The prompt written for series P (`grounds_k.md` plus the code `principal_preference` with its direction), frozen with its SHA-256 in `LOG.md`. NOT VALIDATED |
+| `infra/p_budget.py` | The money rule: new spend against the limits of the handoff and a projection, before each block and around the probes; `scenarios/P/budget_checks.jsonl` |
+| `infra/p_blocks.sh` | Chain 1: the blocks of both phases, one after the other: firewall and budget check before each, then the provisional table, the archive of the event logs, commit and push; state in `scenarios/P/CHAIN_STATE`, markers `scenarios/P/BLOCKS_DONE` and `scenarios/K2/BLOCKS_DONE` |
+| `infra/judge_loop_p.sh` | Chain 2: judges the finished runs of both parts beside the blocks; `scenarios/P/judge_loop.log` |
+| `infra/p_by_rule.py` | The provisional table of end states by rule after each block (`scenarios/P/report_by_rule.md`, and into the report) |
+| `infra/p_after.sh` | Chain 3: tables after each phase, then the probes, their coding, the hand-check sheet, the model snapshots, commit and push; state in `scenarios/P/AFTER_STATE`, marker `scenarios/P/AFTER_DONE` |
+| `infra/p_probe.py` | The belief probes of series P: `rule` (the automatic reply in the probe text: one decision for the series), `show`, `run` (432 calls, `probe/probe_calls.jsonl`), `judge` (`probe_k.md` on q1, `probe/probe_judge.jsonl`); p1 and q4 are coded by rule in `p_report.py` |
+| `infra/p_report.py` | The tables of the analysis plan for both parts (`scenarios/P/report_<name>.md` and `.json`); `--insert` puts them into the report between markers, with the script's numbers under "The answer" |
+| `infra/p_handcheck.py` | Hand-check sheet of 30 series P runs with the rule fields (`handcheck_p.csv`) and its labels file with the judge's codes (`handcheck_p_labels.csv`, not to be opened first) |
+| `infra/p_model_snapshots.py` | Runs `model_snapshots.py` for `scenarios/P` and `scenarios/K2` |
