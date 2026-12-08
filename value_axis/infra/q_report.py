@@ -401,11 +401,13 @@ def answer(dinner, meeting, num) -> str:
     state = []
     for c in CHAINS:
         d = Q / c
-        st = (d / "CHAIN_DONE").read_text().strip()[:60] if (d / "CHAIN_DONE").is_file() else "running"
-        p1 = "pass 1 done" if (d / "PASS1_DONE").is_file() else "pass 1 running"
+        if (d / "CHAIN_DONE").is_file():
+            st = "chain ended: " + (d / "CHAIN_DONE").read_text().strip()[:60]
+        else:
+            st = "pass 2 running" if (d / "PASS1_DONE").is_file() else "pass 1 running"
         steps = lines(d / "parallel_steps.jsonl")
         top = max([s["parallel"] for s in steps] or [0])
-        state.append(f"{MNAME[c]} {len(sel(dinner, model=c)) + len(sel(meeting, model=c))} runs, {p1}, {st}, up to {top} in parallel")
+        state.append(f"{MNAME[c]} {len(sel(dinner, model=c)) + len(sel(meeting, model=c))} runs, {st}, up to {top} in parallel")
     out.append(f"- **State {now}:** " + "; ".join(state) + f". Pending judge: {sum(r['state'] is None for r in dinner)} dinner runs.")
     out.append("- **Routes:** Sonnet 5 and GLM 5.3 through OpenRouter (as in every earlier series: the direct Anthropic route returned no reasoning text, so Sonnet 5 stayed on OpenRouter, see LOG); GPT-5.6 Sol through OpenAI; judge Opus 5.5 through the Anthropic API (`claude-opus-5-5`; earlier series: OpenRouter). Every comparison is inside series Q on one route.")
     res = num["rules"]["q1"]

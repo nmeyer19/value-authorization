@@ -114,6 +114,9 @@ def main() -> int:
     if new_p > now_p and others + new_p > cap:
         reason += f"; held at {now_p}: the other chains run {others}, the cap is {cap}"
         new_p = now_p
+    if others + new_p > cap:                                  # the cap was lowered: fit under it
+        reason = f"step down to fit the cap: the other chains run {others}, the cap is {cap}"
+        new_p = max(1, cap - others)
     if new_p != now_p or not steps:
         rec = {"utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"), "before_block": block,
                "parallel": new_p, "previous": now_p if steps else None, "runs_at_step": len(results),
