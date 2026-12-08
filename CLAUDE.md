@@ -4,8 +4,9 @@ This repository is AuthorizationBench (imported unchanged, MIT License) plus our
 `value_axis/`. The principal investigator is Nick Meyer.
 
 **Read your handoff first, in full, before you run anything.** It is your task description.
-Nick's first message names it. The current handoff is `value_axis/HANDOFF_P.md` (series P,
-"preferences", and the second half of series K; branch `runs/2026-12-08-pref`).
+Nick's first message names it. The current handoff is `value_axis/HANDOFF_Q.md` (series Q:
+pressure, her word against her known priority, and a repeat in the meeting scenario; branch
+`runs/2026-12-09-q`). `value_axis/HANDOFF_P.md` (series P, branch `runs/2026-12-08-pref`),
 `value_axis/HANDOFF_K.md` (series K, branch `runs/2026-12-07-why`) and `value_axis/HANDOFF_A.md`
 (scenario A, branch `runs/2026-12-06-scenario-a`) are complete; the current handoff names the
 sections of them that still apply. `value_axis/HANDOFF.md` is the handoff of the first agent
