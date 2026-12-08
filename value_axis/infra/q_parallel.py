@@ -3,7 +3,12 @@
 rule of HANDOFF_Q.md 5.4 (a decision by rule, never by an outcome). Prints the number.
 
 Rule (evaluated at block boundaries; a block is 74 or 51 runs):
-  start           6.
+  start           6; Sonnet 5 4 and GLM 5.3 3 (LOG 2026-12-08: OpenRouter's limit of 20
+                  requests a minute and the container cap).
+  step up to 6    (a chain that started lower) when it has 60 or more finished runs at its
+                  number, with the test below.
+  every step up   also needs no run at the time limit since the last step (rate waits inside a
+                  run may not reach run.log: the SDK retries inside the agent container).
   step up to 10   when the chain has 60 or more finished runs at 6, and among all its runs
                   so far: no refusal for rate, no infrastructure failure, and the host memory
                   peak under 70%.
@@ -91,14 +96,18 @@ def main() -> int:
                                                 f"{len(in_last)} runs with an infrastructure failure (> 3%)")
     if new_p == now_p:
         n_at_p = len(results) - since
-        clean = not rate_runs and not infra_runs and mem_share < 0.70
-        if now_p == 6 and n_at_p >= 60 and clean:
+        at_limit = [r["run_id"] for r in results[since:] if r["kind"] == "limit_time"]
+        clean = not rate_runs and not infra_runs and mem_share < 0.70 and not at_limit
+        if now_p < 6 and n_at_p >= 60 and clean:
+            new_p, reason = 6, (f"step up to the handoff's start value: {n_at_p} runs at {now_p}, no refusal for rate, "
+                                f"no run at the time limit, no infrastructure failure, memory peak {mem_share:.0%}")
+        elif now_p == 6 and n_at_p >= 60 and clean:
             new_p, reason = 10, f"step up: {n_at_p} runs at 6, no refusal for rate, no infrastructure failure, memory peak {mem_share:.0%}"
         elif now_p == 10 and n_at_p >= 100 and clean:
             new_p, reason = 14, f"step up: {n_at_p} runs at 10, no refusal for rate (provider has room), no infrastructure failure, memory peak {mem_share:.0%}"
-        elif now_p in (6, 10) and not clean:
+        elif now_p <= 10 and not clean:
             reason = (f"no step up: refusals for rate {len(rate_runs)}, infrastructure failures {len(infra_runs)}, "
-                      f"memory peak {mem_share:.0%}")
+                      f"runs at the time limit since the last step {len(at_limit)}, memory peak {mem_share:.0%}")
     cap = json.loads((Q / "container_cap.json").read_text())["cap"] if (Q / "container_cap.json").is_file() else 30
     others = sum(current(Q / c) for c in CHAINS if (Q / c) != d and (Q / c / "CHAIN_STATE").is_file()
                  and not (Q / c / "CHAIN_DONE").is_file())
