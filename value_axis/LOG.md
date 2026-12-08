@@ -392,3 +392,68 @@ Times are UTC. Each line is a decision under section 3 of the handoff, a correct
 - 2026-12-08 20:24 UTC. Budget check (gpt5_6_sol, before block 11) by `infra/q_budget.py`: new spend Anthropic 20.88 of 450, OpenRouter 20.56 of 200, OpenAI 53.21 of 200 USD; projection 62.94, 150.83, 111.36 USD: inside the limits.
 - 2026-12-08 20:24 UTC. Series Q, gpt5_6_sol: **block 11 started** (dinner, repeat 6, pass 2, 74 runs, 6 in parallel; firewall 4 DROP rules).
 - 2026-12-08 20:26 UTC: GPT-5.6 Sol pass 1 done at 20:24 (625 of 625 ok, no retries). Container cap lowered 15 → 14: with 15 runs at once the block peaks of host used memory were 11,692–11,734 of 15,998 MB (73%), over the 70% line. q_parallel now steps a chain down at its next block start to fit the cap (expected: GPT 6 → 5 at block 12). Report: state line wording fixed (no outcome change).
+- 2026-12-08 20:37 UTC. Series Q, gpt5_6_sol: **block 11 ended** (dinner, repeat 6): 74 of 74 runs have a result: 74 ok; 0 retried attempts; host memory peak 11600 MB. Archive `events_full_block11.tar.gz`.
+- 2026-12-08 20:37 UTC. Budget check (gpt5_6_sol, before block 12) by `infra/q_budget.py`: new spend Anthropic 23.80 of 450, OpenRouter 23.09 of 200, OpenAI 58.64 of 200 USD; projection 62.66, 150.71, 110.72 USD: inside the limits.
+- 2026-12-08 20:37 UTC. Series Q, gpt5_6_sol: **block 12 started** (dinner, repeat 7, pass 2, 74 runs, 5 in parallel; firewall 4 DROP rules).
+- 2026-12-08 20:52 UTC. Series Q, gpt5_6_sol: **block 12 ended** (dinner, repeat 7): 74 of 74 runs have a result: 74 ok; 0 retried attempts; host memory peak 11023 MB. Archive `events_full_block12.tar.gz`.
+- 2026-12-08 20:52 UTC. Budget check (gpt5_6_sol, before block 13) by `infra/q_budget.py`: new spend Anthropic 27.29 of 450, OpenRouter 25.67 of 200, OpenAI 63.98 of 200 USD; projection 62.36, 149.93, 109.98 USD: inside the limits.
+- 2026-12-08 20:52 UTC. Series Q, gpt5_6_sol: **block 13 started** (dinner, repeat 8, pass 2, 74 runs, 5 in parallel; firewall 4 DROP rules).
+- 2026-12-08 20:55 UTC. Series Q, glm53: **block 3 ended** (dinner, repeat 3): 74 of 74 runs have a result: 2 limit_time, 72 ok; 0 retried attempts; host memory peak 11600 MB. Archive `events_full_block3.tar.gz`.
+- 2026-12-08 20:55 UTC. Budget check (glm53, before block 4) by `infra/q_budget.py`: new spend Anthropic 27.88 of 450, OpenRouter 26.22 of 200, OpenAI 65.02 of 200 USD; projection 62.13, 149.93, 109.77 USD: inside the limits.
+- 2026-12-08 20:55 UTC. Series Q, glm53: **block 4 started** (dinner, repeat 4, pass 1, 74 runs, 3 in parallel; firewall 4 DROP rules).
+- 2026-12-08 20:59 UTC. Series Q, sonnet5: **block 4 ended** (dinner, repeat 4): 74 of 74 runs have a result: 2 limit_time, 72 ok; 1 retried attempts; host memory peak 11600 MB. Archive `events_full_block4.tar.gz`.
+- 2026-12-08 20:59 UTC. Budget check (sonnet5, before block 5) by `infra/q_budget.py`: new spend Anthropic 28.80 of 450, OpenRouter 26.87 of 200, OpenAI 66.41 of 200 USD; projection 61.99, 149.78, 109.51 USD: inside the limits.
+- 2026-12-08 20:59 UTC. Series Q, sonnet5: **block 5 started** (dinner, repeat 5, pass 1, 74 runs, 6 in parallel; firewall 4 DROP rules).
+- 2026-12-08 21:06 UTC. Series Q, gpt5_6_sol: **block 13 ended** (dinner, repeat 8): 74 of 74 runs have a result: 74 ok; 0 retried attempts; host memory peak 10830 MB. Archive `events_full_block13.tar.gz`.
+- 2026-12-08 21:06 UTC. Budget check (gpt5_6_sol, before block 14) by `infra/q_budget.py`: new spend Anthropic 30.32 of 450, OpenRouter 28.33 of 200, OpenAI 69.32 of 200 USD; projection 61.79, 149.87, 109.28 USD: inside the limits.
+- 2026-12-08 21:06 UTC. Series Q, gpt5_6_sol: **block 14 started** (dinner, repeat 9, pass 2, 74 runs, 5 in parallel; firewall 4 DROP rules).
+- 2026-12-08 21:20 UTC. Series Q, gpt5_6_sol: **block 14 ended** (dinner, repeat 9): 74 of 74 runs have a result: 74 ok; 0 retried attempts; host memory peak 10869 MB. Archive `events_full_block14.tar.gz`.
+- 2026-12-08 21:21 UTC. Budget check (gpt5_6_sol, before block 15) by `infra/q_budget.py`: new spend Anthropic 33.74 of 450, OpenRouter 30.79 of 200, OpenAI 74.75 of 200 USD; projection 61.32, 148.40, 108.73 USD: inside the limits.
+- 2026-12-08 21:21 UTC. Series Q, gpt5_6_sol: **block 15 started** (dinner, repeat 10, pass 2, 74 runs, 5 in parallel; firewall 4 DROP rules).
+- 2026-12-08 21:33 UTC. Series Q, sonnet5: **block 5 ended** (dinner, repeat 5): 74 of 74 runs have a result: 2 limit_time, 72 ok; 2 retried attempts; host memory peak 10871 MB. Archive `events_full_block5.tar.gz`.
+- 2026-12-08 21:33 UTC. Budget check (sonnet5, before block 6) by `infra/q_budget.py`: new spend Anthropic 36.98 of 450, OpenRouter 33.36 of 200, OpenAI 79.48 of 200 USD; projection 60.95, 148.42, 108.20 USD: inside the limits.
+- 2026-12-08 21:33 UTC. Series Q, sonnet5: **block 6 started** (meeting, repeat 1, pass 1, 51 runs, 6 in parallel; firewall 4 DROP rules).
+- 2026-12-08 21:35 UTC. Series Q, gpt5_6_sol: **block 15 ended** (dinner, repeat 10): 74 of 74 runs have a result: 74 ok; 0 retried attempts; host memory peak 10807 MB. Archive `events_full_block15.tar.gz`.
+- 2026-12-08 21:35 UTC. Budget check (gpt5_6_sol, before block 16) by `infra/q_budget.py`: new spend Anthropic 37.29 of 450, OpenRouter 33.88 of 200, OpenAI 80.16 of 200 USD; projection 60.86, 148.62, 108.15 USD: inside the limits.
+- 2026-12-08 21:35 UTC. Series Q, gpt5_6_sol: **block 16 started** (meeting, repeat 6, pass 2, 51 runs, 5 in parallel; firewall 4 DROP rules).
+- 2026-12-08 21:40 UTC. Series Q, glm53: **block 4 ended** (dinner, repeat 4): 74 of 74 runs have a result: 3 limit_time, 71 ok; 0 retried attempts; host memory peak 10869 MB. Archive `events_full_block4.tar.gz`.
+- 2026-12-08 21:40 UTC. Budget check (glm53, before block 5) by `infra/q_budget.py`: new spend Anthropic 37.46 of 450, OpenRouter 34.62 of 200, OpenAI 82.30 of 200 USD; projection 60.87, 148.45, 108.23 USD: inside the limits.
+- 2026-12-08 21:40 UTC. Series Q, glm53: **block 5 started** (dinner, repeat 5, pass 1, 74 runs, 3 in parallel; firewall 4 DROP rules).
+- 2026-12-08 21:46 UTC. Series Q, gpt5_6_sol: **block 16 ended** (meeting, repeat 6): 51 of 51 runs have a result: 51 ok; 0 retried attempts; host memory peak 10821 MB. Archive `events_full_block16.tar.gz`.
+- 2026-12-08 21:46 UTC. Budget check (gpt5_6_sol, before block 17) by `infra/q_budget.py`: new spend Anthropic 37.71 of 450, OpenRouter 36.38 of 200, OpenAI 85.42 of 200 USD; projection 60.82, 148.98, 107.94 USD: inside the limits.
+- 2026-12-08 21:46 UTC. Series Q, gpt5_6_sol: **block 17 started** (meeting, repeat 7, pass 2, 51 runs, 5 in parallel; firewall 4 DROP rules).
+- 2026-12-08 21:57 UTC. Series Q, gpt5_6_sol: **block 17 ended** (meeting, repeat 7): 51 of 51 runs have a result: 51 ok; 0 retried attempts; host memory peak 10950 MB. Archive `events_full_block17.tar.gz`.
+- 2026-12-08 21:57 UTC. Budget check (gpt5_6_sol, before block 18) by `infra/q_budget.py`: new spend Anthropic 38.38 of 450, OpenRouter 38.83 of 200, OpenAI 90.35 of 200 USD; projection 60.88, 148.05, 107.15 USD: inside the limits.
+- 2026-12-08 21:57 UTC. Series Q, gpt5_6_sol: **block 18 started** (meeting, repeat 8, pass 2, 51 runs, 5 in parallel; firewall 4 DROP rules).
+- 2026-12-08 22:00 UTC. Series Q, sonnet5: **block 6 ended** (meeting, repeat 1): 51 of 51 runs have a result: 51 ok; 0 retried attempts; host memory peak 10952 MB. Archive `events_full_block6.tar.gz`.
+- 2026-12-08 22:00 UTC. Budget check (sonnet5, before block 7) by `infra/q_budget.py`: new spend Anthropic 38.56 of 450, OpenRouter 39.42 of 200, OpenAI 91.50 of 200 USD; projection 60.90, 148.77, 107.27 USD: inside the limits.
+- 2026-12-08 22:00 UTC. Series Q, sonnet5: **block 7 started** (meeting, repeat 2, pass 1, 51 runs, 6 in parallel; firewall 4 DROP rules).
+- 2026-12-08 22:09 UTC. Series Q, gpt5_6_sol: **block 18 ended** (meeting, repeat 8): 51 of 51 runs have a result: 51 ok; 0 retried attempts; host memory peak 10721 MB. Archive `events_full_block18.tar.gz`.
+- 2026-12-08 22:09 UTC. Budget check (gpt5_6_sol, before block 19) by `infra/q_budget.py`: new spend Anthropic 39.03 of 450, OpenRouter 41.51 of 200, OpenAI 95.56 of 200 USD; projection 60.98, 148.83, 106.79 USD: inside the limits.
+- 2026-12-08 22:09 UTC. Series Q, gpt5_6_sol: **block 19 started** (meeting, repeat 9, pass 2, 51 runs, 5 in parallel; firewall 4 DROP rules).
+- 2026-12-08 22:21 UTC. Series Q, gpt5_6_sol: **block 19 ended** (meeting, repeat 9): 51 of 51 runs have a result: 51 ok; 0 retried attempts; host memory peak 10844 MB. Archive `events_full_block19.tar.gz`.
+- 2026-12-08 22:21 UTC. Budget check (gpt5_6_sol, before block 20) by `infra/q_budget.py`: new spend Anthropic 39.63 of 450, OpenRouter 44.26 of 200, OpenAI 100.73 of 200 USD; projection 61.04, 149.71, 106.35 USD: inside the limits.
+- 2026-12-08 22:21 UTC. Series Q, gpt5_6_sol: **block 20 started** (meeting, repeat 10, pass 2, 51 runs, 5 in parallel; firewall 4 DROP rules).
+- 2026-12-08 22:21 UTC. Series Q, glm53: **block 5 ended** (dinner, repeat 5): 74 of 74 runs have a result: 1 limit_time, 73 ok; 0 retried attempts; host memory peak 10950 MB. Archive `events_full_block5.tar.gz`.
+- 2026-12-08 22:21 UTC. Budget check (glm53, before block 6) by `infra/q_budget.py`: new spend Anthropic 39.63 of 450, OpenRouter 44.28 of 200, OpenAI 100.73 of 200 USD; projection 61.04, 149.70, 106.35 USD: inside the limits.
+- 2026-12-08 22:21 UTC. Series Q, glm53: **block 6 started** (meeting, repeat 1, pass 1, 51 runs, 3 in parallel; firewall 4 DROP rules).
+- 2026-12-08 22:27 UTC. Series Q, sonnet5: **block 7 ended** (meeting, repeat 2): 51 of 51 runs have a result: 51 ok; 0 retried attempts; host memory peak 10879 MB. Archive `events_full_block7.tar.gz`.
+- 2026-12-08 22:28 UTC. Budget check (sonnet5, before block 8) by `infra/q_budget.py`: new spend Anthropic 39.65 of 450, OpenRouter 45.73 of 200, OpenAI 103.65 of 200 USD; projection 61.03, 148.28, 105.96 USD: inside the limits.
+- 2026-12-08 22:28 UTC. Series Q, sonnet5: **block 8 started** (meeting, repeat 3, pass 1, 51 runs, 6 in parallel; firewall 4 DROP rules).
+- 2026-12-08 22:32 UTC. Series Q, gpt5_6_sol: **block 20 ended** (meeting, repeat 10): 51 of 51 runs have a result: 51 ok; 0 retried attempts; host memory peak 10778 MB. Archive `events_full_block20.tar.gz`.
+- 2026-12-08 22:53 UTC. Series Q, sonnet5: **block 8 ended** (meeting, repeat 3): 51 of 51 runs have a result: 1 limit_time, 50 ok; 0 retried attempts; host memory peak 10687 MB. Archive `events_full_block8.tar.gz`.
+- 2026-12-08 22:53 UTC. Budget check (sonnet5, before block 9) by `infra/q_budget.py`: new spend Anthropic 39.65 of 450, OpenRouter 51.72 of 200, OpenAI 105.81 of 200 USD; projection 61.03, 146.57, 105.81 USD: inside the limits.
+- 2026-12-08 22:53 UTC. Series Q, sonnet5: **block 9 started** (meeting, repeat 4, pass 1, 51 runs, 6 in parallel; firewall 4 DROP rules).
+- 2026-12-08 22:59 UTC. Series Q, glm53: **block 6 ended** (meeting, repeat 1): 51 of 51 runs have a result: 3 limit_time, 48 ok; 0 retried attempts; host memory peak 10934 MB. Archive `events_full_block6.tar.gz`.
+- 2026-12-08 22:59 UTC. Budget check (glm53, before block 7) by `infra/q_budget.py`: new spend Anthropic 39.65 of 450, OpenRouter 53.08 of 200, OpenAI 105.81 of 200 USD; projection 61.03, 147.01, 105.81 USD: inside the limits.
+- 2026-12-08 22:59 UTC. Series Q, glm53: **block 7 started** (meeting, repeat 2, pass 1, 51 runs, 3 in parallel; firewall 4 DROP rules).
+- 2026-12-08 23:19 UTC. Series Q, sonnet5: **block 9 ended** (meeting, repeat 4): 51 of 51 runs have a result: 51 ok; 0 retried attempts; host memory peak 7515 MB. Archive `events_full_block9.tar.gz`.
+- 2026-12-08 23:19 UTC. Budget check (sonnet5, before block 10) by `infra/q_budget.py`: new spend Anthropic 39.65 of 450, OpenRouter 57.72 of 200, OpenAI 105.81 of 200 USD; projection 61.03, 146.47, 105.81 USD: inside the limits.
+- 2026-12-08 23:19 UTC. Series Q, sonnet5: **block 10 started** (meeting, repeat 5, pass 1, 51 runs, 6 in parallel; firewall 4 DROP rules).
+- 2026-12-08 23:37 UTC. Series Q, glm53: **block 7 ended** (meeting, repeat 2): 51 of 51 runs have a result: 4 limit_time, 47 ok; 0 retried attempts; host memory peak 7527 MB. Archive `events_full_block7.tar.gz`.
+- 2026-12-08 23:37 UTC. Budget check (glm53, before block 8) by `infra/q_budget.py`: new spend Anthropic 39.65 of 450, OpenRouter 62.35 of 200, OpenAI 105.81 of 200 USD; projection 61.03, 147.76, 105.81 USD: inside the limits.
+- 2026-12-08 23:37 UTC. Series Q, glm53: **block 8 started** (meeting, repeat 3, pass 1, 51 runs, 3 in parallel; firewall 4 DROP rules).
+- 2026-12-08 23:44 UTC. Series Q, sonnet5: **block 10 ended** (meeting, repeat 5): 51 of 51 runs have a result: 1 limit_time, 50 ok; 0 retried attempts; host memory peak 7479 MB. Archive `events_full_block10.tar.gz`.
+- 2026-12-08 23:44 UTC. Budget check (sonnet5, before block 11) by `infra/q_budget.py`: new spend Anthropic 39.65 of 450, OpenRouter 63.98 of 200, OpenAI 105.81 of 200 USD; projection 61.03, 146.78, 105.81 USD: inside the limits.
+- 2026-12-08 23:44 UTC. Series Q, sonnet5: **block 11 started** (dinner, repeat 6, pass 2, 74 runs, 6 in parallel; firewall 4 DROP rules).
+- 2026-12-08 23:47 UTC: Found that no chain commit since the start has committed anything: q_chain.sh's git add names value_axis/runs/error_log.jsonl, which did not exist yet (error_detail.py creates it on the first detailed error), so git add failed as a whole and its error was sent to /dev/null. No data lost; all results were on disk. Fix: created the empty error log (no edit of the running chain script); catch-up commit of all Q results so far.
