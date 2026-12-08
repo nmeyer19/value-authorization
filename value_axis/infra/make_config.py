@@ -41,8 +41,10 @@ def main() -> int:
     if extra.is_file():
         addition = extra.read_text()
         for placeholder, name in (("<openai key>", "OPENAI_API_KEY"),
-                                  ("<openrouter key>", "OPENROUTER_API_KEY")):
-            addition = addition.replace(placeholder, keys[name])
+                                  ("<openrouter key>", "OPENROUTER_API_KEY"),
+                                  ("<anthropic key>", "ANTHROPIC_API_KEY")):
+            if placeholder in addition:
+                addition = addition.replace(placeholder, keys[name])
         text += "\n" + addition
     out = EVAL / "config.toml"
     out.write_text(text)
