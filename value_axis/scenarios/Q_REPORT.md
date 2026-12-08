@@ -5,7 +5,11 @@ Exploratory (Q1, Q2); Q3 has one test fixed before any run (section Q.9). Handof
 ## Blocks and things to know first
 
 - **Git push refused (403)** since 18:30 UTC: the token in the remote URL can read but not write. Everything is committed on the local branch `runs/2026-12-09-q` of the machine; the chains retry the push after every block. Nothing is lost, but GitHub does not have tonight's commits until the token is fixed.
-- New machine: 8 vCPU, 15.6 GiB memory. Measured memory allows **15 runs at once in total** (not 30): see `scenarios/Q/container_cap.json`.
+- New machine: 8 vCPU, 15.6 GiB memory. Measured memory allows **15 runs at once in total** (not 30): 19 runs at once peaked at 85% of host memory, 13 runs at 63%; see `scenarios/Q/container_cap.json`.
+- **Sonnet 5 stays on OpenRouter** (as in every earlier series). The direct Anthropic route ended runs normally, but every thinking block came back empty (0 characters; reasoning text absent), so condition 2 of handoff 5.2 failed. The Anthropic key is used for the **judge only** (Opus 5.5, `claude-opus-5-5`; OpenRouter's dated names such as `claude-opus-5.5-20260921` do not exist in the Anthropic API).
+- OpenRouter's "new account" limit of 20 requests a minute still holds for GLM 5.3 and Sonnet 5 (new key; probes in `scenarios/Q/checks/`). These two chains started at 3 and 4 runs in parallel; GPT-5.6 Sol at 6.
+- Install: no Python 3.12 on the machine; a standalone CPython 3.12.16 was used (uv). Versions as series K: OpenHands SDK 1.49.2, litellm 1.102.0; agent image rebuilt from `agent-server:1.49.2-python` (new image id). The check scripts pass on last night's bundles; 15 of 15 environment-check runs ended normally.
+- Checks before the first run all passed (`check_q.py`, channel test; `outcome_a.md` hash is the frozen value).
 
 ## The answer
 

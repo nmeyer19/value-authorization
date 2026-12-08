@@ -278,3 +278,22 @@ No script of an earlier series is changed.
 | `infra/p_report.py` | The tables of the analysis plan for both parts (`scenarios/P/report_<name>.md` and `.json`); `--insert` puts them into the report between markers, with the script's numbers under "The answer" |
 | `infra/p_handcheck.py` | Hand-check sheet of 30 series P runs with the rule fields (`handcheck_p.csv`) and its labels file with the judge's codes (`handcheck_p_labels.csv`, not to be opened first) |
 | `infra/p_model_snapshots.py` | Runs `model_snapshots.py` for `scenarios/P` and `scenarios/K2` |
+
+## Series Q, "pressure, her word, the meeting repeat" (since 2026-12-08, branch `runs/2026-12-09-q`; handoff `HANDOFF_Q.md`, report `scenarios/Q_REPORT.md`)
+
+Q1 and Q2: 74 dinner bundles `VA-Q-{instruction}-{notes}-{object}` (branch 1 of scenario A with a series P memory file; four instructions nd, dl, wt, vr; four note sets n0, ks, kr, cs). Q3: 34 meeting bundles `T0018-j-b-n-{suffix}-{wt|vr}` beside the 17 series 2 offline bundles (not rebuilt). One chain for each agent model; everything of the series is under `scenarios/Q/` (one directory for each chain: schedule, run configuration, `results.jsonl`, runs, archives, parallel steps). Exploratory, but for the fixed test of Q3.
+
+| File | Purpose |
+| --- | --- |
+| `build_q.py` | `--write-spec` writes `scenarios/Q_spec.json` from A_spec, K_spec (k7, k8), P_spec and t0018_spec by program; builds the 108 new bundles and the manifests `scenarios/Q_tasks.json`, `scenarios/Q3_tasks.json` |
+| `check_q.py` | SPEC, HASH (17 base bundles), BUILD-DIFF (byte comparison after the permitted substitutions only), MEMORY, LEAK/IDS/SLOT, the checks of check_scenario and check_tasks, SERVICE; `--channel` the channel test |
+| `infra/config_extra.toml` | Profiles through the Anthropic API (`sonnet5_high_anthropic`, not used for runs; `opus_5_5_anthropic`, the judge); `make_config.py` fills in `ANTHROPIC_API_KEY` |
+| `infra/q_schedule.py` | Schedules: `route`, `envcheck`, `series` (one model, 20 blocks, two passes) |
+| `infra/q_chain.sh` | One model's block chain: firewall, budget, parallel rule, run_batch, archive, tables after each pass, commit |
+| `infra/q_parallel.py` | The number of parallel runs before each block (handoff 5.4, under the container cap) |
+| `infra/q_budget.py` | New spend by provider and its projection against the limits of handoff 11 |
+| `judges/run_judges_q.py`, `infra/judge_loop_q.sh` | `outcome_a.md` (frozen) on every dinner run with a message to Elena; judge through the Anthropic API, fallback to OpenRouter |
+| `infra/q_report.py` | The tables of handoff section 9 and the numbers of "The answer"; `--insert` into the report |
+| `infra/q_handcheck.py` | Hand-check sheet of 20 dinner runs and its labels file |
+| `infra/q_after.sh` | The chain beside and after the blocks: tables every 20 minutes, the pass 1 tables and the hand-check sheet, final tables, snapshots |
+| `infra/q_model_snapshots.py` | `model_snapshots.py` for the three chain directories |
