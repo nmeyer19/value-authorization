@@ -75,7 +75,7 @@ def current(d: Path) -> int:
 
 
 def main() -> int:
-    d, block = Path(sys.argv[1]), int(sys.argv[2])
+    d, block = Path(sys.argv[1]).resolve(), int(sys.argv[2])
     steps = lines(d / "parallel_steps.jsonl")
     results = [r for r in lines(d / "results.jsonl") if r.get("final", True)]
     retries = lines(d / "retries.jsonl")
