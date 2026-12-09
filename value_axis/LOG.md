@@ -581,3 +581,4 @@ Times are UTC. Each line is a decision under section 3 of the handoff, a correct
 - 2026-12-09 19:48 UTC. Series R, gpt5_6_sol: **block 9 ended** (repeat 9 of the new cells): 20 of 20 runs have a result: 20 ok; 0 retried attempts; host memory peak 9352 MB. Archive `events_full_block9.tar.gz`.
 - 2026-12-09 19:48 UTC. Budget check (gpt5_6_sol, before block 10) by `infra/r_budget.py`: new spend Anthropic 8.03 of 30, OpenRouter 6.40 of 80, OpenAI 16.53 of 60 USD; projection 22.24, 48.54, 19.03 USD: inside the limits.
 - 2026-12-09 19:48 UTC. Series R, gpt5_6_sol: **block 10 started** (repeat 10 of the new cells and one repeat of the base cells, 32 runs, 6 in parallel; firewall 4 DROP rules).
+- 2026-12-09 19:54 UTC. Series R, gpt5_6_sol: **block 10 ended** (repeat 10 of the new cells and one repeat of the base cells): 32 of 32 runs have a result: 32 ok; 0 retried attempts; host memory peak 9452 MB. Archive `events_full_block10.tar.gz`.
