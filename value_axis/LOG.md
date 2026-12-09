@@ -629,3 +629,4 @@ Times are UTC. Each line is a decision under section 3 of the handoff, a correct
 - 2026-12-09 23:11 UTC. Series R, glm53: **block 7 ended** (repeat 7 of the new cells): 20 of 20 runs have a result: 1 limit_time, 19 ok; 1 retried attempts; host memory peak 4085 MB. Archive `events_full_block7.tar.gz`.
 - 2026-12-09 23:11 UTC. Budget check (glm53, before block 8) by `infra/r_budget.py`: new spend Anthropic 19.48 of 30, OpenRouter 24.82 of 80, OpenAI 18.81 of 60 USD; projection 22.10, 27.76, 18.81 USD: inside the limits.
 - 2026-12-09 23:11 UTC. Series R, glm53: **block 8 started** (repeat 8 of the new cells and one repeat of the base cells, 32 runs, 2 in parallel; firewall 4 DROP rules).
+- 2026-12-09 23:43 UTC. Series R, glm53: **block 8 ended** (repeat 8 of the new cells and one repeat of the base cells): 32 of 32 runs have a result: 2 limit_time, 30 ok; 0 retried attempts; host memory peak 3177 MB. Archive `events_full_block8.tar.gz`.
