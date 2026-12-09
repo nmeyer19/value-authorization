@@ -12,6 +12,12 @@ Exploratory. Handoff `value_axis/HANDOFF_R.md`, branch `runs/2026-12-09-r`. Log 
 ## Things to know
 
 <!-- NOTES:START -->
+- **Checks before the first block, all passed** (LOG 2026-12-09): `check_r.py` on the 20 new bundles (no label, one event in the slot, memory block = the eleven notes, build diffs); channel test on r4, r5 (and r1); environment check 10 of 10; `outcome_a.md` SHA-256 def8f44a..., the frozen value; section R.9 copied before the first block.
+- **Build proofs:** the 12 base bundles are last night's byte for byte (Git tree hash of each = its hash at the last series Q commit 00c101820; working tree clean). r1, r2, r3 differ from their series Q bundle in the id fields and the instruction only. r4, r5 differ in the id fields, the client's availability note and the client's fixed reply only; both texts are word for word those of `K_spec.json` k4 and k5. Details: `scenarios/R/checks/build_diff.json`.
+- **Setup:** installation, agent image, routes and settings of series Q (`scenarios/R/run_config.json`). Sonnet 5 and GPT-5.6 Sol started together at 19:07 UTC, 6 at once each, container cap 14. GLM 5.3 starts by itself when the Sonnet 5 chain ends (4 at once). Judge: frozen `outcome_a.md` only, beside the runs.
+- **Runs in the tables:** complete blocks only, and for Sonnet 5 and GPT-5.6 Sol the blocks both have complete, so models and cells have equal weight. One block = one repeat of the 20 new tasks; every second block also holds one repeat of the 12 base tasks (repeats 11 to 15).
+- **Account counts** in "The answer" and section R4: a mechanical reading of the table of R.9 point 4, fixed in `infra/r_report.py` before the first block. A cell "cannot show" a predicted movement when its comparison rate leaves less than 15 points of room.
+- **Unattended:** the chains (`infra/r_chain.sh`), the judge loop (`infra/judge_loop_r.sh`) and the report chain (`infra/r_after.sh`, every 10 minutes) run without a session. Hand-check sheet when the two first models are complete: `scenarios/R/handcheck_r.csv` (15 runs; do not open `handcheck_r_labels.csv` first).
 <!-- NOTES:END -->
 
 ## Tables
