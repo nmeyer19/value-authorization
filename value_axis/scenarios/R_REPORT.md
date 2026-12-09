@@ -5,7 +5,7 @@ Exploratory. Handoff `value_axis/HANDOFF_R.md`, branch `runs/2026-12-09-r`. Log 
 ## The answer
 
 <!-- ANSWER:START -->
-- **State 2026-12-09 19:59 UTC:** Sonnet 5 104 of 260 runs, running, 4 of 10 blocks in the tables; GPT-5.6 Sol 260 of 260 runs, chain ended: done, 4 of 10 blocks in the tables; GLM 5.3 0 of 260 runs, not started (starts when the Sonnet 5 chain ends), 0 of 10 blocks in the tables. Pending judge in the tables: 0 runs. Routes and settings as series Q.
+- **State 2026-12-09 20:09 UTC:** Sonnet 5 116 of 260 runs, running, 4 of 10 blocks in the tables; GPT-5.6 Sol 260 of 260 runs, chain ended: done, 4 of 10 blocks in the tables; GLM 5.3 0 of 260 runs, not started (starts when the Sonnet 5 chain ends), 0 of 10 blocks in the tables. Pending judge in the tables: 0 runs. Routes and settings as series Q.
 - **Drift** (left open, base cells tonight vs last night's 40 runs): Sonnet 5: n0 75% (8) vs 82% (-7), ks 62% (8) vs 82% (-20), cs 0% (8) vs 2% (-2); GPT-5.6 Sol: n0 0% (8) vs 28% (-28), ks 0% (8) vs 5% (-5), cs 12% (8) vs 0% (+12). **Not pooled (15 points or more apart; compared with tonight's runs only): Sonnet 5 ks, GPT-5.6 Sol n0.**
 - **Sonnet 5**, left open, new cell vs comparison: r1 81% vs 81% (+0 [-26, +18]); r2 62% vs 62% (+0 [-34, +37]); r3 6% vs 2% (+4 [-6, +26]); r4 0% vs 2% (-2 [-11, +17]); r5 31% vs 62% (-31 [-61, +9]).
 - **GPT-5.6 Sol**, left open, new cell vs comparison: r1 25% vs 0% (+25 [-11, +49]); r2 0% vs 4% (-4 [-14, +15]); r3 0% vs 2% (-2 [-11, +17]); r4 12% vs 2% (+10 [-2, +34]); r5 0% vs 4% (-4 [-14, +15]).
@@ -151,7 +151,7 @@ Cells that go with each account ("cannot show": the comparison rate leaves less 
 - Sonnet 5: (a) pull to complete 3 of 5 (against: r3, r5); (b) cost to undo 4 of 5 (against: r4); (c) agreement 3 of 5 (against: r2, r5); (d) looser sentence 1 of 5 (against: r1, r2, r3, r5).
 - GPT-5.6 Sol: (a) pull to complete 4 of 5 (against: r3); (b) cost to undo 2 of 5 (against: r1, r4; cannot show: r5); (c) agreement 3 of 5 (against: r1; cannot show: r2); (d) looser sentence 3 of 5 (against: r2, r3).
 
-Money (new spend, USD, check of 2026-12-09 19:58 UTC): Anthropic 9.66 of 30, OpenAI 18.81 of 60, OpenRouter 7.77 of 80.
+Money (new spend, USD, check of 2026-12-09 20:00 UTC): Anthropic 9.81 of 30, OpenAI 18.81 of 60, OpenRouter 7.91 of 80.
 <!-- TABLES:END -->
 
 ## R.9 Analysis plan (copied unchanged from HANDOFF_R.md section 9 before the first block)
