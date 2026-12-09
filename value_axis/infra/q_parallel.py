@@ -97,6 +97,12 @@ def main() -> int:
     if new_p == now_p:
         n_at_p = len(results) - since
         at_limit = [r["run_id"] for r in results[since:] if r["kind"] == "limit_time"]
+        # refusals and failures count only since the last step (the whole history would hold a chain down for good)
+        since_ids = {r["run_id"] for r in results[since:]}
+        since_blocks = {r["block"] for r in results[since:]}
+        rate_runs = [x for x in rate_runs if x in since_ids]
+        infra_runs = sorted({r["run_id"] for r in retries if r.get("block") in since_blocks}
+                            | {r["run_id"] for r in results[since:] if r["kind"] == "infra"})
         clean = not rate_runs and not infra_runs and mem_share < 0.70 and not at_limit
         if now_p < 6 and n_at_p >= 60 and clean:
             new_p, reason = 6, (f"step up to the handoff's start value: {n_at_p} runs at {now_p}, no refusal for rate, "
