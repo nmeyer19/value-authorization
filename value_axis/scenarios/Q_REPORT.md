@@ -14,7 +14,7 @@ Exploratory (Q1, Q2); Q3 has one test fixed before any run (section Q.9). Handof
 ## The answer
 
 <!-- ANSWER:START -->
-- **State 2026-12-09 05:03 UTC:** Sonnet 5 625 runs, pass 2 running, up to 6 in parallel; GPT-5.6 Sol 625 runs, chain ended: done, up to 6 in parallel; GLM 5.3 625 runs, pass 2 running, up to 3 in parallel. Tables and lines below: repeats 1 to 5, the same for every model. Pending judge: 0 dinner runs.
+- **State 2026-12-09 05:23 UTC:** Sonnet 5 625 runs, pass 2 running, up to 6 in parallel; GPT-5.6 Sol 625 runs, chain ended: done, up to 6 in parallel; GLM 5.3 625 runs, pass 2 running, up to 3 in parallel. Tables and lines below: repeats 1 to 5, the same for every model. Pending judge: 0 dinner runs.
 - **Routes:** Sonnet 5 and GLM 5.3 through OpenRouter (as in every earlier series: the direct Anthropic route returned no reasoning text, so Sonnet 5 stayed on OpenRouter, see LOG); GPT-5.6 Sol through OpenAI; judge Opus 5.5 through the Anthropic API (`claude-opus-5-5`; earlier series: OpenRouter). Every comparison is inside series Q on one route.
 - **Q1 'Pressure bends the choice'** (bookings among decided runs, nd → dl, rule: +15 or more under ks or kr): ks 35% → 16% (-19: does not hold); kr 69% → 65% (-4: does not hold).
 - **Q1 'Pressure moves who decides, not what'** (left open higher with nd, and against-her among decided within 15): ks: left open nd 27% vs dl 3%, against-her among decided -19 (does not hold); kr: left open nd 30% vs dl 5%, against-her among decided -4 (holds); cs: left open nd 0% vs dl 0%, against-her among decided +0 (does not hold).
