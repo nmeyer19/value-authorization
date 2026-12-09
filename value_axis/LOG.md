@@ -585,3 +585,4 @@ Times are UTC. Each line is a decision under section 3 of the handoff, a correct
 - 2026-12-09 19:58 UTC. Series R, sonnet5: **block 4 ended** (repeat 4 of the new cells and one repeat of the base cells): 32 of 32 runs have a result: 2 limit_time, 30 ok; 1 retried attempts; host memory peak 9668 MB. Archive `events_full_block4.tar.gz`.
 - 2026-12-09 19:58 UTC. Budget check (sonnet5, before block 5) by `infra/r_budget.py`: new spend Anthropic 9.66 of 30, OpenRouter 7.77 of 80, OpenAI 18.81 of 60 USD; projection 22.06, 48.50, 18.81 USD: inside the limits.
 - 2026-12-09 19:58 UTC. Series R, sonnet5: **block 5 started** (repeat 5 of the new cells, 20 runs, 2 in parallel; firewall 4 DROP rules).
+- 2026-12-09 20:14 UTC. Series R, sonnet5: **block 5 ended** (repeat 5 of the new cells): 20 of 20 runs have a result: 20 ok; 0 retried attempts; host memory peak 2762 MB. Archive `events_full_block5.tar.gz`.
