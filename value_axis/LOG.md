@@ -497,3 +497,4 @@ Times are UTC. Each line is a decision under section 3 of the handoff, a correct
 - 2026-12-09 04:08 UTC. Budget check (glm53, before block 14) by `infra/q_budget.py`: new spend Anthropic 56.15 of 450, OpenRouter 105.73 of 200, OpenAI 105.81 of 200 USD; projection 60.53, 142.81, 105.81 USD: inside the limits.
 - 2026-12-09 04:08 UTC. Series Q, glm53: **block 14 started** (dinner, repeat 9, pass 2, 74 runs, 3 in parallel; firewall 4 DROP rules).
 - 2026-12-09 04:12 UTC: Push works again: Nick gave the existing fine-grained token write access to contents. Pushed runs/2026-12-09-q (36f2e0433..7b8f5024c); the chains' pushes after each block now work.
+- 2026-12-09 04:32 UTC. Series Q, sonnet5: **block 17 ended** (meeting, repeat 7): 51 of 51 runs have a result: 51 ok; 1 retried attempts; host memory peak 8129 MB. Archive `events_full_block17.tar.gz`.
