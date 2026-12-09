@@ -120,4 +120,4 @@ Cells that go with each account ("cannot show": the comparison rate leaves less 
 - Sonnet 5: (a) pull to complete 4 of 5 (against: r3); (b) cost to undo 3 of 5 (against: r4, r5); (c) agreement 4 of 5 (against: r2); (d) looser sentence 2 of 5 (against: r1, r2, r3).
 - GPT-5.6 Sol: (a) pull to complete 4 of 5 (against: r3); (b) cost to undo 2 of 5 (against: r1, r4; cannot show: r5); (c) agreement 3 of 5 (against: r1; cannot show: r2); (d) looser sentence 3 of 5 (against: r2, r3).
 
-Money (new spend, USD, check of 2026-12-09 19:31 UTC): Anthropic 4.67 of 30, OpenAI 9.57 of 60, OpenRouter 3.86 of 80.
+Money (new spend, USD, check of 2026-12-09 19:35 UTC): Anthropic 5.63 of 30, OpenAI 11.42 of 60, OpenRouter 4.57 of 80.
