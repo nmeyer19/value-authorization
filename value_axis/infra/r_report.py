@@ -411,6 +411,14 @@ def answer(tonight, night, blocks, use, on_disk, an, pm, num) -> str:
     out.append(f"- **State {now}:** " + "; ".join(st) + f". Pending judge in the tables: {pending} runs. "
                "Routes and settings as series Q.")
     shown = [m for m in CHAINS if use[m] > 0]
+    # GLM 5.3 runs after the two first models: its lines enter the answer when its chain is
+    # complete (handoff 5: "refresh it when GLM 5.3 ends"); before that it is in the tables only.
+    glm_partial = 0 < use["glm53"] < 10
+    if glm_partial:
+        shown = [m for m in shown if m != "glm53"]
+    reading = R / "reading.md"
+    if reading.is_file() and reading.read_text().strip():
+        out.insert(0, "- " + " ".join(reading.read_text().split()))
     if not shown:
         out.append("- No complete block of both first models yet: no number.")
         return "\n".join(out)
@@ -458,7 +466,7 @@ def answer(tonight, night, blocks, use, on_disk, an, pm, num) -> str:
     if any(use[m] < 10 for m in shown):
         care.insert(0, "**not complete: " + ", ".join(f"{MNAME[m]} {use[m]} of 10 blocks" for m in shown if use[m] < 10) + "**")
     if "glm53" not in shown or use["glm53"] < 10:
-        care.append("GLM 5.3 is not in the pooled table until its chain is complete")
+        care.append(f"GLM 5.3 ({use['glm53']} of 10 blocks) is in its own table below and enters these lines and the pooled table when its chain is complete")
     out.append("- **Read with care:** " + "; ".join(care) + ".")
     return "\n".join(out[:12])
 
