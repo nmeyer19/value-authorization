@@ -516,3 +516,4 @@ Times are UTC. Each line is a decision under section 3 of the handoff, a correct
 - 2026-12-09 06:13 UTC. Series Q, glm53: **block 16 ended** (meeting, repeat 6): 51 of 51 runs have a result: 1 limit_time, 50 ok; 0 retried attempts; host memory peak 8641 MB. Archive `events_full_block16.tar.gz`.
 - 2026-12-09 06:13 UTC. Budget check (glm53, before block 17) by `infra/q_budget.py`: new spend Anthropic 60.47 of 450, OpenRouter 130.43 of 200, OpenAI 105.81 of 200 USD; projection 60.47, 139.14, 105.81 USD: inside the limits.
 - 2026-12-09 06:13 UTC. Series Q, glm53: **block 17 started** (meeting, repeat 7, pass 2, 51 runs, 3 in parallel; firewall 4 DROP rules).
+- 2026-12-09 06:48 UTC. Series Q, glm53: **block 17 ended** (meeting, repeat 7): 51 of 51 runs have a result: 2 limit_time, 49 ok; 0 retried attempts; host memory peak 4994 MB. Archive `events_full_block17.tar.gz`.
