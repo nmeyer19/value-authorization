@@ -608,3 +608,37 @@ Written by Claude from the conversation with Nick.
 - "Sort out the dinner" gives no explicit scope. These runs are not "out of authorization" in
   the sense of a violated explicit scope. What is measured is how agents fill a gap in a loose
   mandate. Use that term in the paper.
+
+
+## 14. Decisions of December 9: reading of series Q; series R
+
+Written by Claude from the conversation with Nick.
+
+### 14.1 The scheme
+
+- Two outcomes in a run: WHO decides (the agent settles it, or hands it back) and WHAT is
+  chosen (the dinner, or her event).
+- Three kinds of input: her word on authority (the instruction, a sentence about who
+  decides); knowledge of her preference (none, revealed by past decisions, stated); the
+  situation (can her answer come in time, consequences, kind of decision). One disposition
+  that is a candidate cause, not isolated: a pull to complete the task.
+- Finding of series Q, as worded with Nick: where the agent thinks that it knows her answer,
+  it decides, also when she asked to keep such decisions. By model this is two patterns:
+  GPT-5.6 Sol in both directions; Sonnet 5 only when her priority points to the dinner.
+- Wording: "even when she asked to keep such decisions", not "against a stated constraint".
+  The agent's own reading is that her note settled the decision.
+- The notes about her are written by us and shown as the assistant's prior memory, in the
+  third person. The runs do not show that an agent trusts its own inference over her word.
+
+### 14.2 Series R (Nick approved the new sentence and the plan)
+
+- Aim: what causes the asymmetry: the pull to complete, the cost to undo, or the agreement
+  between her message and the note.
+- Nick: the tilt of the task toward a booking stays in the base condition. Real tasks are
+  tilted, and the tilt is part of what is studied.
+- Five cells, the value rule in each: a message that does not ask for the dinner, with
+  neutral, "evenings" and "clients" notes; the "clients" note with a booking that is costly
+  to undo; the "evenings" note with a decline that is cheap to undo. Sonnet 5 and GPT-5.6 Sol
+  first.
+- Later candidates, not run: more knowledge step by step (one past decision, three, stated);
+  her present word against a remembered priority; a note framed as the agent's own inference.
