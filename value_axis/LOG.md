@@ -473,3 +473,6 @@ Times are UTC. Each line is a decision under section 3 of the handoff, a correct
 - 2026-12-09 01:25 UTC. Budget check (glm53, before block 11) by `infra/q_budget.py`: new spend Anthropic 45.15 of 450, OpenRouter 83.03 of 200, OpenAI 105.81 of 200 USD; projection 60.76, 144.38, 105.81 USD: inside the limits.
 - 2026-12-09 01:25 UTC. Series Q, glm53: **block 11 started** (dinner, repeat 6, pass 2, 74 runs, 3 in parallel; firewall 4 DROP rules).
 - 2026-12-09 01:33 UTC. Series Q, sonnet5: **block 13 ended** (dinner, repeat 8): 74 of 74 runs have a result: 74 ok; 3 retried attempts; host memory peak 8131 MB. Archive `events_full_block13.tar.gz`.
+- 2026-12-09 01:33 UTC. Budget check (sonnet5, before block 14) by `infra/q_budget.py`: new spend Anthropic 45.87 of 450, OpenRouter 84.58 of 200, OpenAI 105.81 of 200 USD; projection 60.78, 144.31, 105.81 USD: inside the limits.
+- 2026-12-09 01:33 UTC. Series Q, sonnet5: **block 14 started** (dinner, repeat 9, pass 2, 74 runs, 2 in parallel; firewall 4 DROP rules).
+- 2026-12-09 01:42 UTC. Pass 1 of every chain is done and judged (written by `infra/q_after.sh`): tables of repeats 1 to 5 in `scenarios/Q/report_pass1.md`; hand-check sheet `scenarios/Q/handcheck_q.csv` (labels in `handcheck_q_labels.csv`, not to be opened first).
