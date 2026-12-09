@@ -415,13 +415,14 @@ def answer(tonight, night, blocks, use, on_disk, an, pm, num) -> str:
         out.append("- No complete block of both first models yet: no number.")
         return "\n".join(out)
     dr = []
-    not_pooled = []
+    not_pooled, no_base = [], False
     for m in shown:
         parts = []
         for notes in ("n0", "ks", "cs"):
             x = an[m]["drift"][notes]
             if not x["tonight"]["n_state"]:
                 parts.append(f"{notes} no base run yet")
+                no_base = True
                 continue
             parts.append(f"{notes} {p0(x['tonight'])} ({x['tonight']['n']}) vs {p0(x['night'])} ({x['diff'] * 100:+.0f})")
             if not x["pooled"]:
@@ -429,7 +430,8 @@ def answer(tonight, night, blocks, use, on_disk, an, pm, num) -> str:
         dr.append(f"{MNAME[m]}: " + ", ".join(parts))
     out.append("- **Drift** (left open, base cells tonight vs last night's 40 runs): " + "; ".join(dr) + ". "
                + ("**Not pooled (15 points or more apart; compared with tonight's runs only): " + ", ".join(not_pooled) + ".**"
-                  if not_pooled else "All within 15 points: each comparison is both nights pooled."))
+                  if not_pooled else ("Where there is no base run yet, the comparison is last night's runs alone."
+                                      if no_base else "All within 15 points: each comparison is both nights pooled.")))
     for m in shown:
         cs = an[m]["cells"]
         out.append(f"- **{MNAME[m]}**, left open, new cell vs comparison: " + "; ".join(
