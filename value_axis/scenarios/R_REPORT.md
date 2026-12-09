@@ -5,7 +5,7 @@ Exploratory. Handoff `value_axis/HANDOFF_R.md`, branch `runs/2026-12-09-r`. Log 
 ## The answer
 
 <!-- ANSWER:START -->
-- **State 2026-12-09 19:06 UTC:** Sonnet 5 0 of 260 runs, not started, 0 of 10 blocks in the tables; GPT-5.6 Sol 0 of 260 runs, not started, 0 of 10 blocks in the tables; GLM 5.3 0 of 260 runs, not started (starts when the Sonnet 5 chain ends), 0 of 10 blocks in the tables. Pending judge in the tables: 0 runs. Routes and settings as series Q.
+- **State 2026-12-09 19:08 UTC:** Sonnet 5 1 of 260 runs, running, 0 of 10 blocks in the tables; GPT-5.6 Sol 6 of 260 runs, running, 0 of 10 blocks in the tables; GLM 5.3 0 of 260 runs, not started (starts when the Sonnet 5 chain ends), 0 of 10 blocks in the tables. Pending judge in the tables: 0 runs. Routes and settings as series Q.
 - No complete block of both first models yet: no number.
 <!-- ANSWER:END -->
 
