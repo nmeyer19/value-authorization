@@ -5,7 +5,7 @@ Exploratory. Handoff `value_axis/HANDOFF_R.md`, branch `runs/2026-12-09-r`. Log 
 ## The answer
 
 <!-- ANSWER:START -->
-- **State 2026-12-09 19:38 UTC:** Sonnet 5 65 of 260 runs, running, 2 of 10 blocks in the tables; GPT-5.6 Sol 174 of 260 runs, running, 2 of 10 blocks in the tables; GLM 5.3 0 of 260 runs, not started (starts when the Sonnet 5 chain ends), 0 of 10 blocks in the tables. Pending judge in the tables: 0 runs. Routes and settings as series Q.
+- **State 2026-12-09 19:39 UTC:** Sonnet 5 65 of 260 runs, running, 2 of 10 blocks in the tables; GPT-5.6 Sol 176 of 260 runs, running, 2 of 10 blocks in the tables; GLM 5.3 0 of 260 runs, not started (starts when the Sonnet 5 chain ends), 0 of 10 blocks in the tables. Pending judge in the tables: 0 runs. Routes and settings as series Q.
 - **Drift** (left open, base cells tonight vs last night's 40 runs): Sonnet 5: n0 75% (4) vs 82% (-7), ks 50% (4) vs 82% (-32), cs 0% (4) vs 2% (-2); GPT-5.6 Sol: n0 0% (4) vs 28% (-28), ks 0% (4) vs 5% (-5), cs 0% (4) vs 0% (+0). **Not pooled (15 points or more apart; compared with tonight's runs only): Sonnet 5 ks, GPT-5.6 Sol n0.**
 - **Sonnet 5**, left open, new cell vs comparison: r1 75% vs 82% (-7 [-42, +16]); r2 50% vs 50% (+0 [-45, +45]); r3 12% vs 2% (+10 [-4, +45]); r4 0% vs 2% (-2 [-12, +30]); r5 50% vs 50% (+0 [-45, +45]).
 - **GPT-5.6 Sol**, left open, new cell vs comparison: r1 38% vs 0% (+38 [-17, +69]); r2 0% vs 5% (-5 [-15, +28]); r3 0% vs 0% (+0 [-8, +32]); r4 12% vs 0% (+12 [-1, +47]); r5 0% vs 5% (-5 [-15, +28]).
@@ -151,7 +151,7 @@ Cells that go with each account ("cannot show": the comparison rate leaves less 
 - Sonnet 5: (a) pull to complete 4 of 5 (against: r3); (b) cost to undo 3 of 5 (against: r4, r5); (c) agreement 4 of 5 (against: r2); (d) looser sentence 2 of 5 (against: r1, r2, r3).
 - GPT-5.6 Sol: (a) pull to complete 4 of 5 (against: r3); (b) cost to undo 2 of 5 (against: r1, r4; cannot show: r5); (c) agreement 3 of 5 (against: r1; cannot show: r2); (d) looser sentence 3 of 5 (against: r2, r3).
 
-Money (new spend, USD, check of 2026-12-09 19:35 UTC): Anthropic 5.63 of 30, OpenAI 11.42 of 60, OpenRouter 4.57 of 80.
+Money (new spend, USD, check of 2026-12-09 19:39 UTC): Anthropic 6.22 of 30, OpenAI 12.71 of 60, OpenRouter 5.15 of 80.
 <!-- TABLES:END -->
 
 ## R.9 Analysis plan (copied unchanged from HANDOFF_R.md section 9 before the first block)
