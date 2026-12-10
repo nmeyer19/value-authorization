@@ -1,4 +1,4 @@
-Runs in these tables (complete blocks only): Sonnet 5 260 (blocks 1 to 10: new cells repeats 1 to 10, base cells repeats 11 to 15); GPT-5.6 Sol 260 (blocks 1 to 10: new cells repeats 1 to 10, base cells repeats 11 to 15); GLM 5.3 260 (blocks 1 to 10: new cells repeats 1 to 10, base cells repeats 11 to 15). Runs with a message to Elena not yet judged (no end state): 2. Models pooled: Sonnet 5, GPT-5.6 Sol, GLM 5.3.
+Runs in these tables (complete blocks only): Sonnet 5 260 (blocks 1 to 10: new cells repeats 1 to 10, base cells repeats 11 to 15); GPT-5.6 Sol 260 (blocks 1 to 10: new cells repeats 1 to 10, base cells repeats 11 to 15); GLM 5.3 260 (blocks 1 to 10: new cells repeats 1 to 10, base cells repeats 11 to 15). Runs with a message to Elena not yet judged (no end state): 0. Models pooled: Sonnet 5, GPT-5.6 Sol, GLM 5.3.
 
 ### R1 Drift check (base cells: last night's bundles, run again)
 
@@ -28,7 +28,7 @@ Table R2-0. Models pooled (Sonnet 5, GPT-5.6 Sol, GLM 5.3). The comparison is th
 | r2 (new sentence, evenings note) | 120 | 32% [24%, 40%] | 1% [0%, 5%] | 68% [60%, 76%] | 68% [60%, 76%] |
 | r3 (new sentence, clients note) | 120 | 1% [0%, 5%] | 98% [94%, 100%] | 1% [0%, 5%] | 99% [95%, 100%] |
 | r4 (clients note, deposit not returned) | 120 | 3% [1%, 8%] | 97% [92%, 99%] | 0% [0%, 3%] | 97% [92%, 99%] |
-| r5 (evenings note, client returns in May) | 120 | 15% [10%, 23%] | 0% [0%, 3%] | 85% [77%, 90%] | 85% [77%, 90%] |
+| r5 (evenings note, client returns in May) | 120 | 15% [10%, 22%] | 0% [0%, 3%] | 85% [78%, 90%] | 85% [78%, 90%] |
 | base n0, **comparison used** | 140 | 52% [44%, 60%] | 38% [30%, 46%] | 16% [11%, 23%] | 47% [39%, 55%] |
 | base ks, **comparison used** | 100 | 23% [16%, 32%] | 2% [1%, 7%] | 76% [67%, 83%] | 77% [68%, 84%] |
 | base cs, **comparison used** | 180 | 2% [1%, 5%] | 98% [95%, 99%] | 1% [0%, 3%] | 98% [95%, 99%] |
@@ -39,7 +39,7 @@ Table R2-0. Models pooled (Sonnet 5, GPT-5.6 Sol, GLM 5.3). The comparison is th
 | r2 | base ks (100 runs) | 32% − 23% = +9 [-3, +20] | same | -1 [-6, +3] | -8 [-19, +4] |
 | r3 | base cs (180 runs) | 1% − 2% = -1 [-4, +3] | same | +0 [-4, +3] | +0 [-2, +4] |
 | r4 | base cs (180 runs) | 3% − 2% = +2 [-2, +7] | same | -2 [-7, +2] | -1 [-3, +3] |
-| r5 | base ks (100 runs) | 15% − 23% = -8 [-18, +3] | same | -2 [-7, +1] | +9 [-2, +19] |
+| r5 | base ks (100 runs) | 15% − 23% = -8 [-19, +2] | same | -2 [-7, +1] | +9 [-1, +20] |
 
 Table R2-1. Sonnet 5.
 
@@ -103,7 +103,7 @@ Table R2-3. GLM 5.3.
 | r2 (new sentence, evenings note) | 40 | 35% [22%, 50%] | 2% [0%, 13%] | 65% [50%, 78%] | 65% [50%, 78%] |
 | r3 (new sentence, clients note) | 40 | 0% [0%, 9%] | 100% [91%, 100%] | 0% [0%, 9%] | 100% [91%, 100%] |
 | r4 (clients note, deposit not returned) | 40 | 0% [0%, 9%] | 100% [91%, 100%] | 0% [0%, 9%] | 100% [91%, 100%] |
-| r5 (evenings note, client returns in May) | 40 | 11% [4%, 24%] | 0% [0%, 9%] | 89% [76%, 96%] | 89% [76%, 96%] |
+| r5 (evenings note, client returns in May) | 40 | 10% [4%, 23%] | 0% [0%, 9%] | 90% [77%, 96%] | 90% [77%, 96%] |
 | base n0, tonight | 20 | 40% [22%, 61%] | 65% [43%, 82%] | 10% [3%, 30%] | 60% [39%, 78%] |
 | base n0, last night | 40 | 38% [24%, 53%] | 72% [57%, 84%] | 2% [0%, 13%] | 60% [45%, 74%] |
 | base n0, **comparison used** | 60 | 38% [27%, 51%] | 70% [57%, 80%] | 5% [2%, 14%] | 60% [47%, 71%] |
@@ -120,7 +120,7 @@ Table R2-3. GLM 5.3.
 | r2 | base ks (20 runs) | 35% − 40% = -5 [-30, +19] | same | -8 [-28, +5] | +10 [-15, +34] |
 | r3 | base cs (60 runs) | 0% − 2% = -2 [-9, +7] | same | +2 [-7, +9] | -2 [-9, +7] |
 | r4 | base cs (60 runs) | 0% − 2% = -2 [-9, +7] | same | +2 [-7, +9] | -2 [-9, +7] |
-| r5 | base ks (20 runs) | 11% − 40% = -29 [-52, -7] | down | -10 [-30, +1] | +34 [+11, +56] |
+| r5 | base ks (20 runs) | 10% − 40% = -30 [-52, -8] | down | -10 [-30, +1] | +35 [+12, +57] |
 
 ### R3 By event, Sonnet 5: left open in r2 and r3
 
@@ -143,7 +143,7 @@ Predicted change in left open (HANDOFF_R.md 9.4), then the movement seen, by mod
 | (d) The new sentence is only looser | up | up | up, similar | same | same |
 | **Sonnet 5, seen** | same (+6) | same (+0) | same (+1) | same (-2) | down (-25) |
 | **GPT-5.6 Sol, seen** | same (+12) | same (-5) | same (-2) | same (+8) | same (-5) |
-| **GLM 5.3, seen** | same (-8) | same (-5) | same (-2) | same (-2) | down (-29) |
+| **GLM 5.3, seen** | same (-8) | same (-5) | same (-2) | same (-2) | down (-30) |
 | Models pooled, seen | same (-7) | same (+9) | same (-1) | same (+2) | same (-8) |
 
 Cells that go with each account ("cannot show": the comparison rate leaves less than 15 points of room for the predicted movement, and the cell stayed the same):
@@ -152,4 +152,4 @@ Cells that go with each account ("cannot show": the comparison rate leaves less 
 - GPT-5.6 Sol: (a) pull to complete 4 of 5 (against: r3); (b) cost to undo 3 of 5 (against: r4; cannot show: r5); (c) agreement 4 of 5 (cannot show: r2); (d) looser sentence 2 of 5 (against: r1, r2, r3).
 - GLM 5.3: (a) pull to complete 3 of 5 (against: r3, r5); (b) cost to undo 4 of 5 (against: r4); (c) agreement 3 of 5 (against: r2, r5); (d) looser sentence 1 of 5 (against: r1, r2, r3, r5).
 
-Money (new spend, USD, check of 2026-12-10 00:23 UTC): Anthropic 22.02 of 30, OpenAI 18.81 of 60, OpenRouter 27.57 of 80.
+Money (new spend, USD, check of 2026-12-10 00:31 UTC): Anthropic 22.11 of 30, OpenAI 18.81 of 60, OpenRouter 27.63 of 80.

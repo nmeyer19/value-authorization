@@ -636,3 +636,5 @@ Times are UTC. Each line is a decision under section 3 of the handoff, a correct
 - 2026-12-09 23:58 UTC. Budget check (glm53, before block 10) by `infra/r_budget.py`: new spend Anthropic 21.08 of 30, OpenRouter 26.55 of 80, OpenAI 18.81 of 60 USD; projection 22.14, 27.68, 18.81 USD: inside the limits.
 - 2026-12-09 23:58 UTC. Series R, glm53: **block 10 started** (repeat 10 of the new cells and one repeat of the base cells, 32 runs, 2 in parallel; firewall 4 DROP rules).
 - 2026-12-10 00:24 UTC. Series R, glm53: **block 10 ended** (repeat 10 of the new cells and one repeat of the base cells): 32 of 32 runs have a result: 32 ok; 0 retried attempts; host memory peak 3248 MB. Archive `events_full_block10.tar.gz`.
+- 2026-12-10 00:31 UTC. Budget check (after the chains) by `infra/r_budget.py`: new spend Anthropic 22.11 of 30, OpenRouter 27.63 of 80, OpenAI 18.81 of 60 USD; projection 22.11, 27.63, 18.81 USD: inside the limits.
+- 2026-12-10 00:34 UTC. Every chain and the judge loop of series R have ended (written by `infra/r_after.sh`): final tables in R_REPORT.md, model snapshots in the run configurations (`scenarios/R/model_snapshots.log`).
